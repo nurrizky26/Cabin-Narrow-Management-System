@@ -12,8 +12,6 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <!-- SheetJS for Excel Upload/Export -->
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/xlsx.full.min.js"></script>
-    <!-- html2pdf.js for Direct PDF Export on Daily Report -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <!-- Supabase JS Client -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link rel="icon" type="image/x-icon" href="favicon-32x32.png">
@@ -974,7 +972,7 @@
         }
 
         /* ==========================================
-           DAILY REPORT SHEET & PDF STYLES
+           DAILY REPORT SHEET & PRINT STYLES
            ========================================== */
         .dr-scroll-wrapper {
             flex: 1;
@@ -1041,23 +1039,12 @@
             font-size: 10.5px;
             background: #ffffff;
             white-space: nowrap;
-            text-align: left;
         }
         .dr-colon {
             text-align: center;
             font-weight: 700;
             width: 14px;
             padding: 2px 0 !important;
-        }
-        .dr-right-val-flex {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-            width: 100%;
-        }
-        .dr-right-val-flex .dr-inline-colon {
-            font-weight: 700;
-            flex-shrink: 0;
         }
         .dr-input-cell {
             width: 100%;
@@ -1211,53 +1198,77 @@
             gap: 6px;
         }
 
-        /* Clean PDF Export Staging Container */
-        .dr-pdf-export-sheet {
-            width: 1040px !important;
-            min-width: 1040px !important;
-            max-width: 1040px !important;
-            margin: 0 !important;
-            padding: 14px 18px !important;
-            border: none !important;
-            box-shadow: none !important;
-            background: #ffffff !important;
-            color: #000000 !important;
-        }
-        .dr-pdf-export-sheet .dr-form-table,
-        .dr-pdf-export-sheet .dr-sign-grid-table {
-            min-width: 0 !important;
-            width: 100% !important;
-        }
-        .dr-pdf-export-sheet .dr-th-main {
-            background: #ffffff !important;
-        }
-        .dr-pdf-static-text {
-            display: inline-block;
-            width: 100%;
-            font-size: 11px;
-            font-weight: 600;
-            color: #000000;
-            text-transform: uppercase;
-            white-space: nowrap;
-            overflow: hidden;
-            line-height: 1.25;
-            padding: 1px 2px;
-        }
-        .dr-pdf-static-text.center {
-            text-align: center;
-        }
-        .dr-pdf-chk-box {
-            display: inline-block;
-            width: 12px;
-            height: 12px;
-            border: 1.2px solid #000000;
-            text-align: center;
-            line-height: 11px;
-            font-size: 10px;
-            font-weight: 900;
-            color: #000000;
-            background: #ffffff;
-            vertical-align: middle;
+        @media print {
+            @page {
+                size: A4 landscape;
+                margin: 8mm;
+            }
+            body {
+                background: #ffffff !important;
+                height: auto !important;
+                overflow: visible !important;
+                display: block !important;
+            }
+            .sidebar-nav,
+            #loadingOverlay,
+            #saveToastPopup,
+            .dr-no-print,
+            .global-footer-bar {
+                display: none !important;
+            }
+            .main-wrapper {
+                padding: 0 !important;
+                margin: 0 !important;
+                overflow: visible !important;
+                display: block !important;
+            }
+            .sheet-content {
+                display: none !important;
+            }
+            #daily-report {
+                display: block !important;
+                height: auto !important;
+                overflow: visible !important;
+            }
+            #drScrollWrapper {
+                padding: 0 !important;
+                overflow: visible !important;
+                background: #ffffff !important;
+                gap: 0 !important;
+            }
+            .dr-pages-container {
+                gap: 0 !important;
+            }
+            .dr-paper-sheet {
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+                max-width: 100% !important;
+                min-width: 0 !important;
+                width: 100% !important;
+                break-after: page;
+                page-break-after: always;
+            }
+            .dr-paper-sheet:last-child {
+                break-after: auto;
+                page-break-after: auto;
+            }
+            .dr-form-table,
+            .dr-sign-grid-table {
+                min-width: 0 !important;
+            }
+            .dr-input-cell,
+            .dr-select-cell {
+                background: transparent !important;
+                color: #000000 !important;
+                -webkit-appearance: none;
+                -moz-appearance: none;
+                appearance: none;
+            }
+            .dr-th-main {
+                background: #ffffff !important;
+                -webkit-print-color-adjust: exact;
+            }
         }
     </style>
 </head>
@@ -1899,7 +1910,7 @@
                 </div>
                 <div style="display: flex; align-items: center; gap: 5px; background: #f8fafc; padding: 4px 8px; border-radius: 6px; border: 1px solid #e2e8f0;">
                     <label style="font-size: 9.5px; font-weight: 800; color: var(--text-muted);">HANDLE BY LINE:</label>
-                    <select id="drSelectLine" class="filter-select" onchange="drLoadReportData()" style="height: 26px; font-weight: 800; color: #0f766e;">
+                    <select id="drSelectHandleLine" class="filter-select" onchange="drLoadReportData()" style="height: 26px; font-weight: 800; color: var(--dark);">
                         <option value="ALL">ALL LINE</option>
                         <option value="Line 1">Line 1</option>
                         <option value="Line 2">Line 2</option>
@@ -1926,7 +1937,7 @@
                 <button type="button" class="btn dr-edit-control" style="background: #e2e8f0; color: #1e293b;" onclick="drAddPage()">+ PAGE</button>
                 <button type="button" class="btn dr-edit-control" style="background: #fee2e2; color: #991b1b;" onclick="drRemoveLastPage()">- PAGE</button>
                 <button type="button" class="btn btn-primary dr-edit-control" onclick="drSaveReportData()">💾 SIMPAN REPORT</button>
-                <button type="button" id="drBtnDownloadPdf" class="btn" style="background: #059669; color: white;" onclick="drDownloadPrint()">📄 DOWNLOAD PDF</button>
+                <button type="button" class="btn" style="background: #059669; color: white;" onclick="drDownloadPrint()">📄 DOWNLOAD PDF</button>
             </div>
         </div>
 
@@ -3499,8 +3510,6 @@
     let ppcAircraftRtsMap = {};
     let ppcAircraftHandleLineMap = {};
     let ppcAircraftMaintTypeMap = {};
-    let ppcAircraftWoNoMap = {};
-    let ppcAircraftHangarInMap = {};
     let ppcSelectedReg = null;
     let ppcSelectedCategory = null;
     let ppcActiveDataItems = [];
@@ -3688,22 +3697,18 @@
             const allLinesPromises = units.map(u => getStore(`${u}_aircraft_lines`, {}));
             const allPhasesPromises = units.map(u => getStore(`${u}_aircraft_phases`, {}));
 
-            const [allRegsResults, allLinesResults, allPhasesResults, savedRtsMap, savedHandleLineMap, savedMaintTypeMap, savedWoNoMap, savedHangarInMap] = await Promise.all([
+            const [allRegsResults, allLinesResults, allPhasesResults, savedRtsMap, savedHandleLineMap, savedMaintTypeMap] = await Promise.all([
                 Promise.all(allRegsPromises),
                 Promise.all(allLinesPromises),
                 Promise.all(allPhasesPromises),
                 getStore('ppc_aircraft_rts_map', {}),
                 getStore('ppc_aircraft_handle_line_map', {}),
-                getStore('ppc_aircraft_maint_type_map', {}),
-                getStore('ppc_aircraft_wo_no_map', {}),
-                getStore('ppc_aircraft_hangar_in_map', {})
+                getStore('ppc_aircraft_maint_type_map', {})
             ]);
 
             ppcAircraftRtsMap = (savedRtsMap && typeof savedRtsMap === 'object') ? savedRtsMap : {};
             ppcAircraftHandleLineMap = (savedHandleLineMap && typeof savedHandleLineMap === 'object') ? savedHandleLineMap : {};
             ppcAircraftMaintTypeMap = (savedMaintTypeMap && typeof savedMaintTypeMap === 'object') ? savedMaintTypeMap : {};
-            ppcAircraftWoNoMap = (savedWoNoMap && typeof savedWoNoMap === 'object') ? savedWoNoMap : {};
-            ppcAircraftHangarInMap = (savedHangarInMap && typeof savedHangarInMap === 'object') ? savedHangarInMap : {};
 
             const distroLineFallback = {};
             allLinesResults.forEach(lineObj => {
@@ -4787,11 +4792,11 @@
     }
 
     // ==========================================
-    // SCRIPTS FOR DAILY REPORT TAB (MULTI-PAGE & PPC HEADER AUTO-FILL)
+    // SCRIPTS FOR DAILY REPORT TAB (MULTI-PAGE & PPC AUTO-FILL)
     // ==========================================
     let drInitialized = false;
     let drPagesData = [];
-    let drAllCrewOptions = [];
+    let drCrewOptionsList = [];
 
     function drCreateEmptyRows(count = 16) {
         const arr = [];
@@ -4942,17 +4947,41 @@
         }
     }
 
-    function drFormatDateFromYMD(dateStr) {
-        if (!dateStr) return '';
-        const clean = dateStr.toString().trim();
-        const parts = clean.split('-');
-        if (parts.length === 3 && parts[0].length === 4) {
-            return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    async function drLoadCrewOptions() {
+        const namesSet = new Set();
+        if (Array.isArray(manpowerData)) {
+            manpowerData.forEach(m => {
+                const nm = (m.employee || m.surname || '').toString().trim().toUpperCase();
+                if (nm) namesSet.add(nm);
+            });
         }
-        return clean.toUpperCase();
+        try {
+            const units = ['TJN-1', 'TJN-2', 'TJN-3', 'TJN-4', 'TJN-5', 'TJN-6'];
+            const allMp = await Promise.all(units.map(u => getStore(`${u}_manpower_data`, [])));
+            allMp.forEach(list => {
+                if (Array.isArray(list)) {
+                    list.forEach(m => {
+                        const nm = (m.employee || m.surname || '').toString().trim().toUpperCase();
+                        if (nm) namesSet.add(nm);
+                    });
+                }
+            });
+        } catch (err) {
+            console.warn("Gagal load daftar crew Daily Report:", err);
+        }
+        drCrewOptionsList = Array.from(namesSet).sort();
     }
 
-    // Tarikan data dari PPC Dashboard hanya untuk Type of Inspection, Work Order No, Hangar In Date, dan Hangar Out Date
+    function drBuildCrewSelectHtml(pageIdx, fieldKey, currentVal, disAttr) {
+        const upVal = (currentVal || '').toUpperCase();
+        const options = Array.from(new Set([...drCrewOptionsList, ...(upVal ? [upVal] : [])])).sort();
+        const optsHtml = [
+            `<option value="" ${!upVal ? 'selected' : ''}>-- PILIH CREW --</option>`,
+            ...options.map(name => `<option value="${name}" ${upVal === name ? 'selected' : ''}>${name}</option>`)
+        ].join('');
+        return `<select class="dr-select-cell dr-edit-input" style="font-weight:500;" ${disAttr} onchange="drPagesData[${pageIdx}]['${fieldKey}'] = this.value;">${optsHtml}</select>`;
+    }
+
     async function drAutoFillFromPPC(pageIdx, rawReg) {
         if (!isDailyReportAuthorized()) return;
         const upReg = (rawReg || '').trim().toUpperCase();
@@ -4966,58 +4995,42 @@
         if (!matchedReg) return;
 
         drPagesData[pageIdx].acReg = matchedReg;
-
         const maintType = ppcAircraftMaintTypeMap[matchedReg] || aircraftPhases[matchedReg] || '';
-        const woNo = ppcAircraftWoNoMap[matchedReg] || '';
-        const hangarIn = ppcAircraftHangarInMap[matchedReg] || '';
-        const hangarOut = ppcAircraftRtsMap[matchedReg] || '';
+        if (maintType) {
+            drPagesData[pageIdx].typeInspection = maintType.toUpperCase();
+        }
 
-        if (maintType) drPagesData[pageIdx].typeInspection = maintType.toString().toUpperCase();
-        if (woNo) drPagesData[pageIdx].woNo = woNo.toString().toUpperCase();
-        if (hangarIn) drPagesData[pageIdx].hangarInDate = drFormatDateFromYMD(hangarIn);
-        if (hangarOut) drPagesData[pageIdx].hangarOutDate = drFormatDateFromYMD(hangarOut);
+        try {
+            const [jcItems, mdrItems, metaHeader] = await Promise.all([
+                getStore(`ppc_data_${matchedReg}_JC`, []),
+                getStore(`ppc_data_${matchedReg}_MDR`, []),
+                getStore(`ppc_aircraft_header_${matchedReg}`, null)
+            ]);
+
+            const combinedItems = [];
+            if (Array.isArray(jcItems)) combinedItems.push(...jcItems);
+            if (Array.isArray(mdrItems)) combinedItems.push(...mdrItems);
+
+            const firstWithWo = combinedItems.find(it => it && (it.woNo || it.workOrderNo || it.wo));
+            const firstWithIn = combinedItems.find(it => it && (it.hangarInDate || it.hangarIn || it.inDate));
+            const firstWithOut = combinedItems.find(it => it && (it.hangarOutDate || it.hangarOut || it.outDate || it.planRts));
+
+            const woVal = (metaHeader && (metaHeader.woNo || metaHeader.workOrderNo)) ||
+                (firstWithWo && (firstWithWo.woNo || firstWithWo.workOrderNo || firstWithWo.wo)) || '';
+            const inVal = (metaHeader && (metaHeader.hangarInDate || metaHeader.hangarIn)) ||
+                (firstWithIn && (firstWithIn.hangarInDate || firstWithIn.hangarIn || firstWithIn.inDate)) || '';
+            const outVal = (metaHeader && (metaHeader.hangarOutDate || metaHeader.hangarOut || metaHeader.planRts)) ||
+                (firstWithOut && (firstWithOut.hangarOutDate || firstWithOut.hangarOut || firstWithOut.outDate || firstWithOut.planRts)) ||
+                (ppcAircraftRtsMap[matchedReg] || '');
+
+            if (woVal) drPagesData[pageIdx].woNo = String(woVal).toUpperCase();
+            if (inVal) drPagesData[pageIdx].hangarInDate = String(inVal).toUpperCase();
+            if (outVal) drPagesData[pageIdx].hangarOutDate = String(outVal).toUpperCase();
+        } catch (err) {
+            console.warn("Gagal auto-fill header PPC:", err);
+        }
 
         drRenderAllPages();
-    }
-
-    async function drLoadAllCrewOptions() {
-        const units = ['TJN-1', 'TJN-2', 'TJN-3', 'TJN-4', 'TJN-5', 'TJN-6'];
-        try {
-            const allMp = await Promise.all(units.map(u => getStore(`${u}_manpower_data`, [])));
-            const crewSet = new Set(['CREW A', 'CREW B', 'CREW C', 'CREW D']);
-            allMp.forEach((list, idx) => {
-                const uName = units[idx];
-                if (Array.isArray(list)) {
-                    list.forEach(m => {
-                        const name = (m.surname || m.employee || '').toString().trim().toUpperCase();
-                        const id = (m.empNumber || '').toString().trim().toUpperCase();
-                        if (name) {
-                            const label = id ? `${name} (${id} - ${uName})` : `${name} (${uName})`;
-                            crewSet.add(label);
-                        }
-                    });
-                }
-            });
-            drAllCrewOptions = Array.from(crewSet);
-        } catch (err) {
-            console.warn('Gagal load daftar crew untuk Daily Report:', err);
-            drAllCrewOptions = ['CREW A', 'CREW B', 'CREW C', 'CREW D'];
-        }
-    }
-
-    function drBuildCrewSelectOptions(selectedVal) {
-        const current = (selectedVal || '').toString().toUpperCase();
-        const opts = ['<option value="">-- PILIH CREW --</option>'];
-        let hasMatch = current === '';
-        drAllCrewOptions.forEach(c => {
-            const upC = c.toUpperCase();
-            if (upC === current) hasMatch = true;
-            opts.push(`<option value="${upC}" ${upC === current ? 'selected' : ''}>${upC}</option>`);
-        });
-        if (current && !hasMatch) {
-            opts.push(`<option value="${current}" selected>${current}</option>`);
-        }
-        return opts.join('');
     }
 
     async function drInitTab() {
@@ -5065,7 +5078,7 @@
             drSyncAircraftDatalist();
         }
 
-        await drLoadAllCrewOptions();
+        await drLoadCrewOptions();
         await drLoadReportData();
     }
 
@@ -5074,13 +5087,14 @@
         const m = document.getElementById('drSelectMonth')?.value || '01';
         const y = document.getElementById('drSelectYear')?.value || '2026';
         const u = document.getElementById('drSelectUnit')?.value || 'TJN-4';
-        const lineRaw = document.getElementById('drSelectLine')?.value || 'ALL';
-        const lineSlug = lineRaw === 'ALL' ? '' : `_${lineRaw.replace(/\s+/g, '_').toUpperCase()}`;
+        const lineSel = document.getElementById('drSelectHandleLine')?.value || 'ALL';
+        const lineSlug = lineSel.replace(/\s+/g, '_').toUpperCase();
         return {
-            key: `daily_report_${u}${lineSlug}_${y}_${m}_${d}`,
+            key: `daily_report_${u}_${lineSlug}_${y}_${m}_${d}`,
+            legacyKey: `daily_report_${u}_${y}_${m}_${d}`,
             dateStr: `${d}/${m}/${y}`,
             unit: u,
-            line: lineRaw
+            handleByLine: lineSel
         };
     }
 
@@ -5114,18 +5128,6 @@
         newPage.hangarInDate = firstPage.hangarInDate || '';
         newPage.incomingShift = firstPage.incomingShift || '';
         newPage.hangarOutDate = firstPage.hangarOutDate || '';
-        newPage.outSupName = firstPage.outSupName || '';
-        newPage.outMgrName = firstPage.outMgrName || '';
-        newPage.inSupName = firstPage.inSupName || '';
-        newPage.inMgrName = firstPage.inMgrName || '';
-        newPage.outSupId = firstPage.outSupId || '';
-        newPage.outMgrId = firstPage.outMgrId || '';
-        newPage.inSupId = firstPage.inSupId || '';
-        newPage.inMgrId = firstPage.inMgrId || '';
-        newPage.outSupTime = firstPage.outSupTime || '';
-        newPage.outMgrTime = firstPage.outMgrTime || '';
-        newPage.inSupTime = firstPage.inSupTime || '';
-        newPage.inMgrTime = firstPage.inMgrTime || '';
 
         drPagesData.push(newPage);
         drRefreshPageNumbers();
@@ -5134,298 +5136,292 @@
 
     function drRemoveLastPage() {
         if (!isDailyReportAuthorized()) return;
-        if (drPagesData.length <= 1) {
-            alert('Minimal harus terdapat 1 halaman Daily Report.');
-            return;
-        }
-        if (confirm(`Hapus Page ${drPagesData.length} dari Daily Report ini?`)) {
+        if (drPagesData.length > 1) {
             drPagesData.pop();
             drRefreshPageNumbers();
             drRenderAllPages();
         }
     }
 
-    function drUpdatePageField(pageIdx, field, val) {
-        if (!isDailyReportAuthorized()) return;
-        if (drPagesData[pageIdx]) {
-            drPagesData[pageIdx][field] = (val || '').toUpperCase();
-        }
-    }
-
-    function drUpdateRowField(pageIdx, rowIdx, field, val) {
-        if (!isDailyReportAuthorized()) return;
-        if (drPagesData[pageIdx] && drPagesData[pageIdx].rows[rowIdx]) {
-            drPagesData[pageIdx].rows[rowIdx][field] = (val || '').toUpperCase();
-        }
-    }
-
-    function drToggleRowStatus(pageIdx, rowIdx, statusVal) {
-        if (!isDailyReportAuthorized()) return;
-        if (!drPagesData[pageIdx] || !drPagesData[pageIdx].rows[rowIdx]) return;
-        const current = drPagesData[pageIdx].rows[rowIdx].status;
-        drPagesData[pageIdx].rows[rowIdx].status = (current === statusVal) ? '' : statusVal;
-        drRenderAllPages();
-    }
-
-    function drBuildSingleSheetHtml(pageObj, pageIdx) {
-        const canEdit = isDailyReportAuthorized();
-        const disAttr = canEdit ? '' : 'disabled';
-        const rows = Array.isArray(pageObj.rows) ? pageObj.rows : drCreateEmptyRows(16);
-
-        let displayNumCounter = pageIdx * 16;
-        const rowsHtml = rows.map((r, rowIdx) => {
-            const isCont = Boolean(r.isContinuation);
-            if (!isCont) displayNumCounter++;
-            const numLabel = isCont ? '' : displayNumCounter;
-
-            return `
-                <tr class="dr-row-item">
-                    <td style="text-align: center; font-weight: 700;">${numLabel}</td>
-                    <td colspan="2"><input type="text" class="dr-input-cell dr-ref-input dr-edit-input" value="${r.refNo || ''}" ${disAttr} oninput="drForceUpperInput(this); drUpdateRowField(${pageIdx}, ${rowIdx}, 'refNo', this.value)"></td>
-                    <td colspan="3"><input type="text" class="dr-input-cell dr-edge-input dr-edit-input" value="${r.desc || ''}" ${disAttr} oninput="drForceUpperInput(this); drHandleCellOverflow(${pageIdx}, ${rowIdx}, 'desc', this.value, this)"></td>
-                    <td style="text-align: center;"><input type="checkbox" class="dr-chk dr-edit-input" ${r.status === 'O' ? 'checked' : ''} ${disAttr} onchange="drToggleRowStatus(${pageIdx}, ${rowIdx}, 'O')"></td>
-                    <td style="text-align: center;"><input type="checkbox" class="dr-chk dr-edit-input" ${r.status === 'P' ? 'checked' : ''} ${disAttr} onchange="drToggleRowStatus(${pageIdx}, ${rowIdx}, 'P')"></td>
-                    <td style="text-align: center;"><input type="checkbox" class="dr-chk dr-edit-input" ${r.status === 'C' ? 'checked' : ''} ${disAttr} onchange="drToggleRowStatus(${pageIdx}, ${rowIdx}, 'C')"></td>
-                    <td><input type="text" class="dr-input-cell dr-edge-input dr-edit-input" value="${r.remarks || ''}" ${disAttr} oninput="drForceUpperInput(this); drHandleCellOverflow(${pageIdx}, ${rowIdx}, 'remarks', this.value, this)"></td>
-                </tr>
-            `;
-        }).join('');
-
-        const outShift = (pageObj.outgoingShift || '').toUpperCase();
-        const inShift = (pageObj.incomingShift || '').toUpperCase();
-
-        // 10 Kolom total:
-        // Col 1: No. (42px)
-        // Col 2: Colon / Ref left (16px)
-        // Col 3: Ref right / Left header value (124px) -> Col 1-3 = 182px (Sisi Kiri Form)
-        // Col 4-6: Description (3 columns spacer di header) -> (Sisi Tengah)
-        // Col 7-9: Status O, P, C (3 x 34px = 102px) -> Label Aircraft Registration, Type of Inspection, W/O No, Hangar In Date, Hangar Out Date tepat sejajar kiri dengan kolom O!
-        // Col 10: Remarks (165px) -> ": " + input untuk header sisi kanan!
-        return `
-            <div class="dr-paper-sheet" data-page-idx="${pageIdx}">
-                <div class="dr-title">HAND OVER MAINTENANCE STATUS</div>
-
-                <table class="dr-form-table">
-                    <colgroup>
-                        <col style="width: 42px;">
-                        <col style="width: 16px;">
-                        <col style="width: 155px;">
-                        <col>
-                        <col>
-                        <col>
-                        <col style="width: 34px;">
-                        <col style="width: 34px;">
-                        <col style="width: 34px;">
-                        <col style="width: 175px;">
-                    </colgroup>
-
-                    <thead>
-                        <tr>
-                            <td class="dr-header-label">Date</td>
-                            <td class="dr-colon">:</td>
-                            <td><input type="text" class="dr-input-cell dr-edit-input" value="${pageObj.date || ''}" ${disAttr} oninput="drForceUpperInput(this); drUpdatePageField(${pageIdx}, 'date', this.value)" placeholder="DD/MM/YYYY"></td>
-                            <td colspan="3" style="background: #ffffff;"></td>
-                            <td colspan="3" class="dr-header-label">Aircraft Registration</td>
-                            <td>
-                                <div class="dr-right-val-flex">
-                                    <span class="dr-inline-colon">:</span>
-                                    <input type="text" list="drPpcAircraftDatalist" class="dr-input-cell dr-edit-input" value="${pageObj.acReg || ''}" ${disAttr} oninput="drForceUpperInput(this); drUpdatePageField(${pageIdx}, 'acReg', this.value)" onchange="drAutoFillFromPPC(${pageIdx}, this.value)" placeholder="PK-...">
-                                </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td class="dr-header-label">Outgoing Crew</td>
-                            <td class="dr-colon">:</td>
-                            <td>
-                                <select class="dr-select-cell dr-edit-input" ${disAttr} onchange="drUpdatePageField(${pageIdx}, 'outgoingCrew', this.value)">
-                                    ${drBuildCrewSelectOptions(pageObj.outgoingCrew)}
-                                </select>
-                            </td>
-                            <td colspan="3" style="background: #ffffff;"></td>
-                            <td colspan="3" class="dr-header-label">Type of Inspection</td>
-                            <td>
-                                <div class="dr-right-val-flex">
-                                    <span class="dr-inline-colon">:</span>
-                                    <input type="text" class="dr-input-cell dr-edit-input" value="${pageObj.typeInspection || ''}" ${disAttr} oninput="drForceUpperInput(this); drUpdatePageField(${pageIdx}, 'typeInspection', this.value)" placeholder="A-CHECK / C-CHECK">
-                                </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td class="dr-header-label">Outgoing Shift</td>
-                            <td class="dr-colon">:</td>
-                            <td>
-                                <select class="dr-select-cell dr-edit-input" ${disAttr} onchange="drUpdatePageField(${pageIdx}, 'outgoingShift', this.value)">
-                                    <option value="">-- PILIH SHIFT --</option>
-                                    <option value="MORNING SHIFT" ${outShift === 'MORNING SHIFT' ? 'selected' : ''}>MORNING SHIFT</option>
-                                    <option value="LATE SHIFT" ${outShift === 'LATE SHIFT' ? 'selected' : ''}>LATE SHIFT</option>
-                                    <option value="NIGHT SHIFT" ${outShift === 'NIGHT SHIFT' ? 'selected' : ''}>NIGHT SHIFT</option>
-                                </select>
-                            </td>
-                            <td colspan="3" style="background: #ffffff;"></td>
-                            <td colspan="3" class="dr-header-label">W/O No</td>
-                            <td>
-                                <div class="dr-right-val-flex">
-                                    <span class="dr-inline-colon">:</span>
-                                    <input type="text" class="dr-input-cell dr-edit-input" value="${pageObj.woNo || ''}" ${disAttr} oninput="drForceUpperInput(this); drUpdatePageField(${pageIdx}, 'woNo', this.value)">
-                                </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td class="dr-header-label">Incoming Crew</td>
-                            <td class="dr-colon">:</td>
-                            <td>
-                                <select class="dr-select-cell dr-edit-input" ${disAttr} onchange="drUpdatePageField(${pageIdx}, 'incomingCrew', this.value)">
-                                    ${drBuildCrewSelectOptions(pageObj.incomingCrew)}
-                                </select>
-                            </td>
-                            <td colspan="3" style="background: #ffffff;"></td>
-                            <td colspan="3" class="dr-header-label">Hangar In Date</td>
-                            <td>
-                                <div class="dr-right-val-flex">
-                                    <span class="dr-inline-colon">:</span>
-                                    <input type="text" class="dr-input-cell dr-edit-input" value="${pageObj.hangarInDate || ''}" ${disAttr} oninput="drForceUpperInput(this); drUpdatePageField(${pageIdx}, 'hangarInDate', this.value)">
-                                </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td class="dr-header-label">Incoming Shift</td>
-                            <td class="dr-colon">:</td>
-                            <td>
-                                <select class="dr-select-cell dr-edit-input" ${disAttr} onchange="drUpdatePageField(${pageIdx}, 'incomingShift', this.value)">
-                                    <option value="">-- PILIH SHIFT --</option>
-                                    <option value="MORNING SHIFT" ${inShift === 'MORNING SHIFT' ? 'selected' : ''}>MORNING SHIFT</option>
-                                    <option value="LATE SHIFT" ${inShift === 'LATE SHIFT' ? 'selected' : ''}>LATE SHIFT</option>
-                                    <option value="NIGHT SHIFT" ${inShift === 'NIGHT SHIFT' ? 'selected' : ''}>NIGHT SHIFT</option>
-                                </select>
-                            </td>
-                            <td colspan="3" style="background: #ffffff;"></td>
-                            <td colspan="3" class="dr-header-label">Hangar Out Date</td>
-                            <td>
-                                <div class="dr-right-val-flex">
-                                    <span class="dr-inline-colon">:</span>
-                                    <input type="text" class="dr-input-cell dr-edit-input" value="${pageObj.hangarOutDate || ''}" ${disAttr} oninput="drForceUpperInput(this); drUpdatePageField(${pageIdx}, 'hangarOutDate', this.value)">
-                                </div>
-                            </td>
-                        </tr>
-
-                        <tr>
-                            <th rowspan="2" class="dr-th-main">No.</th>
-                            <th rowspan="2" colspan="2" class="dr-th-main">Reference No.</th>
-                            <th rowspan="2" colspan="3" class="dr-th-main">Description</th>
-                            <th colspan="3" class="dr-th-main">Status</th>
-                            <th rowspan="2" class="dr-th-main">Remarks</th>
-                        </tr>
-                        <tr>
-                            <th class="dr-th-main">O</th>
-                            <th class="dr-th-main">P</th>
-                            <th class="dr-th-main">C</th>
-                        </tr>
-                    </thead>
-
-                    <tbody class="dr-items-body">
-                        ${rowsHtml}
-                    </tbody>
-                </table>
-
-                <table class="dr-sign-grid-table">
-                    <colgroup>
-                        <col style="width: 25%;">
-                        <col style="width: 25%;">
-                        <col style="width: 25%;">
-                        <col style="width: 25%;">
-                    </colgroup>
-                    <tbody>
-                        <tr>
-                            <th colspan="2" class="dr-th-main">Outgoing</th>
-                            <th colspan="2" class="dr-th-main">Incoming</th>
-                        </tr>
-                        <tr>
-                            <th class="dr-th-main">Supervisor / Engineer</th>
-                            <th class="dr-th-main">Manager</th>
-                            <th class="dr-th-main">Supervisor / Engineer</th>
-                            <th class="dr-th-main">Manager</th>
-                        </tr>
-                        <tr>
-                            <td><div class="dr-sign-row-inner"><span class="dr-sign-row-label">Name</span><span class="dr-sign-row-colon">:</span><input type="text" class="dr-input-cell dr-edit-input" value="${pageObj.outSupName || ''}" ${disAttr} oninput="drForceUpperInput(this); drUpdatePageField(${pageIdx}, 'outSupName', this.value)"></div></td>
-                            <td><div class="dr-sign-row-inner"><span class="dr-sign-row-label">Name</span><span class="dr-sign-row-colon">:</span><input type="text" class="dr-input-cell dr-edit-input" value="${pageObj.outMgrName || ''}" ${disAttr} oninput="drForceUpperInput(this); drUpdatePageField(${pageIdx}, 'outMgrName', this.value)"></div></td>
-                            <td><div class="dr-sign-row-inner"><span class="dr-sign-row-label">Name</span><span class="dr-sign-row-colon">:</span><input type="text" class="dr-input-cell dr-edit-input" value="${pageObj.inSupName || ''}" ${disAttr} oninput="drForceUpperInput(this); drUpdatePageField(${pageIdx}, 'inSupName', this.value)"></div></td>
-                            <td><div class="dr-sign-row-inner"><span class="dr-sign-row-label">Name</span><span class="dr-sign-row-colon">:</span><input type="text" class="dr-input-cell dr-edit-input" value="${pageObj.inMgrName || ''}" ${disAttr} oninput="drForceUpperInput(this); drUpdatePageField(${pageIdx}, 'inMgrName', this.value)"></div></td>
-                        </tr>
-                        <tr>
-                            <td><div class="dr-sign-row-inner"><span class="dr-sign-row-label">ID No</span><span class="dr-sign-row-colon">:</span><input type="text" class="dr-input-cell dr-edit-input" value="${pageObj.outSupId || ''}" ${disAttr} oninput="drForceUpperInput(this); drUpdatePageField(${pageIdx}, 'outSupId', this.value)"></div></td>
-                            <td><div class="dr-sign-row-inner"><span class="dr-sign-row-label">ID No</span><span class="dr-sign-row-colon">:</span><input type="text" class="dr-input-cell dr-edit-input" value="${pageObj.outMgrId || ''}" ${disAttr} oninput="drForceUpperInput(this); drUpdatePageField(${pageIdx}, 'outMgrId', this.value)"></div></td>
-                            <td><div class="dr-sign-row-inner"><span class="dr-sign-row-label">ID No</span><span class="dr-sign-row-colon">:</span><input type="text" class="dr-input-cell dr-edit-input" value="${pageObj.inSupId || ''}" ${disAttr} oninput="drForceUpperInput(this); drUpdatePageField(${pageIdx}, 'inSupId', this.value)"></div></td>
-                            <td><div class="dr-sign-row-inner"><span class="dr-sign-row-label">ID No</span><span class="dr-sign-row-colon">:</span><input type="text" class="dr-input-cell dr-edit-input" value="${pageObj.inMgrId || ''}" ${disAttr} oninput="drForceUpperInput(this); drUpdatePageField(${pageIdx}, 'inMgrId', this.value)"></div></td>
-                        </tr>
-                        <tr>
-                            <td><div class="dr-sign-row-inner"><span class="dr-sign-row-label">Time</span><span class="dr-sign-row-colon">:</span><input type="text" class="dr-input-cell dr-edit-input" value="${pageObj.outSupTime || ''}" ${disAttr} oninput="drForceUpperInput(this); drUpdatePageField(${pageIdx}, 'outSupTime', this.value)"></div></td>
-                            <td><div class="dr-sign-row-inner"><span class="dr-sign-row-label">Time</span><span class="dr-sign-row-colon">:</span><input type="text" class="dr-input-cell dr-edit-input" value="${pageObj.outMgrTime || ''}" ${disAttr} oninput="drForceUpperInput(this); drUpdatePageField(${pageIdx}, 'outMgrTime', this.value)"></div></td>
-                            <td><div class="dr-sign-row-inner"><span class="dr-sign-row-label">Time</span><span class="dr-sign-row-colon">:</span><input type="text" class="dr-input-cell dr-edit-input" value="${pageObj.inSupTime || ''}" ${disAttr} oninput="drForceUpperInput(this); drUpdatePageField(${pageIdx}, 'inSupTime', this.value)"></div></td>
-                            <td><div class="dr-sign-row-inner"><span class="dr-sign-row-label">Time</span><span class="dr-sign-row-colon">:</span><input type="text" class="dr-input-cell dr-edit-input" value="${pageObj.inMgrTime || ''}" ${disAttr} oninput="drForceUpperInput(this); drUpdatePageField(${pageIdx}, 'inMgrTime', this.value)"></div></td>
-                        </tr>
-                        <tr>
-                            <td class="dr-sign-box"><div class="dr-sign-row-inner"><span class="dr-sign-row-label">Sign</span><span class="dr-sign-row-colon">:</span><input type="text" class="dr-input-cell dr-edit-input" value="${pageObj.outSupSign || ''}" ${disAttr} oninput="drForceUpperInput(this); drUpdatePageField(${pageIdx}, 'outSupSign', this.value)"></div></td>
-                            <td class="dr-sign-box"><div class="dr-sign-row-inner"><span class="dr-sign-row-label">Sign</span><span class="dr-sign-row-colon">:</span><input type="text" class="dr-input-cell dr-edit-input" value="${pageObj.outMgrSign || ''}" ${disAttr} oninput="drForceUpperInput(this); drUpdatePageField(${pageIdx}, 'outMgrSign', this.value)"></div></td>
-                            <td class="dr-sign-box"><div class="dr-sign-row-inner"><span class="dr-sign-row-label">Sign</span><span class="dr-sign-row-colon">:</span><input type="text" class="dr-input-cell dr-edit-input" value="${pageObj.inSupSign || ''}" ${disAttr} oninput="drForceUpperInput(this); drUpdatePageField(${pageIdx}, 'inSupSign', this.value)"></div></td>
-                            <td class="dr-sign-box"><div class="dr-sign-row-inner"><span class="dr-sign-row-label">Sign</span><span class="dr-sign-row-colon">:</span><input type="text" class="dr-input-cell dr-edit-input" value="${pageObj.inMgrSign || ''}" ${disAttr} oninput="drForceUpperInput(this); drUpdatePageField(${pageIdx}, 'inMgrSign', this.value)"></div></td>
-                        </tr>
-                    </tbody>
-                </table>
-
-                <div class="dr-footer-meta">
-                    <span>Form No. : GMF/Q-018</span>
-                    <span style="display: inline-flex; align-items: center; gap: 4px;">
-                        Page
-                        <input type="text" class="dr-input-cell dr-edit-input" value="${pageObj.pageNo || String(pageIdx + 1)}" ${disAttr} oninput="drForceUpperInput(this); drUpdatePageField(${pageIdx}, 'pageNo', this.value)" style="width: 24px; text-align: center; border-bottom: 1px solid #000000; padding: 0;">
-                        of
-                        <input type="text" class="dr-input-cell dr-edit-input" value="${pageObj.pageTotal || String(drPagesData.length)}" ${disAttr} oninput="drForceUpperInput(this); drUpdatePageField(${pageIdx}, 'pageTotal', this.value)" style="width: 24px; text-align: center; border-bottom: 1px solid #000000; padding: 0;">
-                    </span>
-                </div>
-            </div>
-        `;
-    }
-
     function drRenderAllPages() {
         const container = document.getElementById('drPagesContainer');
         if (!container) return;
+        drSyncAircraftDatalist();
         drRefreshPageNumbers();
-        container.innerHTML = drPagesData.map((p, idx) => drBuildSingleSheetHtml(p, idx)).join('');
+
+        const canEdit = isDailyReportAuthorized();
+        const disAttr = !canEdit ? 'disabled' : '';
+
+        container.innerHTML = drPagesData.map((pageObj, pIdx) => {
+            let sequentialNo = 0;
+            const rowsHtml = (pageObj.rows || []).map((row, rIdx) => {
+                const st = (row.status || '').toUpperCase();
+                const isCont = Boolean(row.isContinuation);
+                let displayNo = '';
+                if (!isCont) {
+                    sequentialNo += 1;
+                    displayNo = String(sequentialNo);
+                }
+
+                return `
+                    <tr class="dr-row-item">
+                        <td style="text-align:center; font-weight:600;">${displayNo}</td>
+                        <td>
+                            <input type="text" class="dr-input-cell dr-ref-input dr-edit-input"
+                                value="${(row.refNo || '').toUpperCase()}"
+                                ${disAttr}
+                                oninput="drForceUpperInput(this); drPagesData[${pIdx}].rows[${rIdx}].refNo = this.value;">
+                        </td>
+                        <td colspan="4" style="padding-left:2px; padding-right:2px;">
+                            <input type="text" class="dr-input-cell dr-edge-input dr-edit-input"
+                                value="${(row.desc || '').toUpperCase()}"
+                                ${disAttr}
+                                oninput="drHandleCellOverflow(${pIdx}, ${rIdx}, 'desc', this.value, this)">
+                        </td>
+                        <td style="text-align:center;">
+                            <input type="checkbox" class="dr-chk dr-edit-input"
+                                ${st === 'O' ? 'checked' : ''}
+                                ${disAttr}
+                                onchange="drToggleRowStatus(${pIdx}, ${rIdx}, 'O', this.checked)">
+                        </td>
+                        <td style="text-align:center;">
+                            <input type="checkbox" class="dr-chk dr-edit-input"
+                                ${st === 'P' ? 'checked' : ''}
+                                ${disAttr}
+                                onchange="drToggleRowStatus(${pIdx}, ${rIdx}, 'P', this.checked)">
+                        </td>
+                        <td style="text-align:center;">
+                            <input type="checkbox" class="dr-chk dr-edit-input"
+                                ${st === 'C' ? 'checked' : ''}
+                                ${disAttr}
+                                onchange="drToggleRowStatus(${pIdx}, ${rIdx}, 'C', this.checked)">
+                        </td>
+                        <td colspan="3" style="padding-left:2px; padding-right:2px;">
+                            <input type="text" class="dr-input-cell dr-edge-input dr-edit-input"
+                                value="${(row.remarks || '').toUpperCase()}"
+                                ${disAttr}
+                                oninput="drHandleCellOverflow(${pIdx}, ${rIdx}, 'remarks', this.value, this)">
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            const buildSignRow = (labelText, fOutSup, fOutMgr, fInSup, fInMgr, isSignRow = false) => {
+                const extraClass = isSignRow ? ' dr-sign-box' : '';
+                const renderCell = (fieldKey) => `
+                    <td class="${extraClass}">
+                        <div class="dr-sign-row-inner">
+                            <span class="dr-sign-row-label">${labelText}</span>
+                            <span class="dr-sign-row-colon">:</span>
+                            <input type="text" class="dr-input-cell dr-edit-input"
+                                value="${(pageObj[fieldKey] || '').toUpperCase()}"
+                                ${disAttr}
+                                oninput="drForceUpperInput(this); drPagesData[${pIdx}]['${fieldKey}'] = this.value;">
+                        </div>
+                    </td>
+                `;
+                return `
+                    <tr>
+                        ${renderCell(fOutSup)}
+                        ${renderCell(fOutMgr)}
+                        ${renderCell(fInSup)}
+                        ${renderCell(fInMgr)}
+                    </tr>
+                `;
+            };
+
+            return `
+                <div class="dr-paper-sheet">
+                    <div class="dr-title">HAND OVER MAINTENANCE STATUS</div>
+
+                    <table class="dr-form-table">
+                        <colgroup>
+                            <col style="width: 4.5%;">
+                            <col style="width: 11.5%;">
+                            <col style="width: 2%;">
+                            <col style="width: 18%;">
+                            <col style="width: 14%;">
+                            <col style="width: 2%;">
+                            <col style="width: 3.6%;">
+                            <col style="width: 3.6%;">
+                            <col style="width: 3.6%;">
+                            <col style="width: 16.7%;">
+                            <col style="width: 10%;">
+                            <col style="width: 12.5%;">
+                        </colgroup>
+                        <tbody>
+                            <tr>
+                                <td colspan="2" class="dr-header-label">Date</td>
+                                <td class="dr-colon">:</td>
+                                <td><input type="text" class="dr-input-cell dr-edit-input" value="${(pageObj.date || '').toUpperCase()}" ${disAttr} oninput="drForceUpperInput(this); drPagesData[${pIdx}].date = this.value;"></td>
+                                <td colspan="2" class="dr-header-label">Aircraft Registration</td>
+                                <td class="dr-colon">:</td>
+                                <td colspan="5">
+                                    <input type="text" list="drPpcAircraftDatalist" placeholder="PILIH / KETIK REG PESAWAT (PPC)"
+                                        class="dr-input-cell dr-edit-input"
+                                        value="${(pageObj.acReg || '').toUpperCase()}"
+                                        ${disAttr}
+                                        oninput="drForceUpperInput(this); drPagesData[${pIdx}].acReg = this.value; drAutoFillFromPPC(${pIdx}, this.value);"
+                                        onchange="drForceUpperInput(this); drPagesData[${pIdx}].acReg = this.value; drAutoFillFromPPC(${pIdx}, this.value);">
+                                </td>
+                            </tr>
+                            <tr>
+                                <td colspan="2" class="dr-header-label">Outgoing Crew</td>
+                                <td class="dr-colon">:</td>
+                                <td>${drBuildCrewSelectHtml(pIdx, 'outgoingCrew', pageObj.outgoingCrew, disAttr)}</td>
+                                <td colspan="2" class="dr-header-label">Type of Inspection</td>
+                                <td class="dr-colon">:</td>
+                                <td colspan="5"><input type="text" class="dr-input-cell dr-edit-input" value="${(pageObj.typeInspection || '').toUpperCase()}" ${disAttr} oninput="drForceUpperInput(this); drPagesData[${pIdx}].typeInspection = this.value;"></td>
+                            </tr>
+                            <tr>
+                                <td colspan="2" class="dr-header-label">Shift</td>
+                                <td class="dr-colon">:</td>
+                                <td>
+                                    <select class="dr-select-cell dr-edit-input" ${disAttr} onchange="drPagesData[${pIdx}].outgoingShift = this.value;">
+                                        <option value="" ${!pageObj.outgoingShift ? 'selected' : ''}></option>
+                                        <option value="MORNING SHIFT" ${pageObj.outgoingShift === 'MORNING SHIFT' ? 'selected' : ''}>MORNING SHIFT</option>
+                                        <option value="LATE SHIFT" ${pageObj.outgoingShift === 'LATE SHIFT' ? 'selected' : ''}>LATE SHIFT</option>
+                                        <option value="NIGHT SHIFT" ${pageObj.outgoingShift === 'NIGHT SHIFT' ? 'selected' : ''}>NIGHT SHIFT</option>
+                                    </select>
+                                </td>
+                                <td colspan="2" class="dr-header-label">Work Order No</td>
+                                <td class="dr-colon">:</td>
+                                <td colspan="5"><input type="text" class="dr-input-cell dr-edit-input" value="${(pageObj.woNo || '').toUpperCase()}" ${disAttr} oninput="drForceUpperInput(this); drPagesData[${pIdx}].woNo = this.value;"></td>
+                            </tr>
+                            <tr>
+                                <td colspan="2" class="dr-header-label">Incoming Crew</td>
+                                <td class="dr-colon">:</td>
+                                <td>${drBuildCrewSelectHtml(pIdx, 'incomingCrew', pageObj.incomingCrew, disAttr)}</td>
+                                <td colspan="2" class="dr-header-label">Hangar In Date</td>
+                                <td class="dr-colon">:</td>
+                                <td colspan="5"><input type="text" class="dr-input-cell dr-edit-input" value="${(pageObj.hangarInDate || '').toUpperCase()}" ${disAttr} oninput="drForceUpperInput(this); drPagesData[${pIdx}].hangarInDate = this.value;"></td>
+                            </tr>
+                            <tr>
+                                <td colspan="2" class="dr-header-label">Shift</td>
+                                <td class="dr-colon">:</td>
+                                <td>
+                                    <select class="dr-select-cell dr-edit-input" ${disAttr} onchange="drPagesData[${pIdx}].incomingShift = this.value;">
+                                        <option value="" ${!pageObj.incomingShift ? 'selected' : ''}></option>
+                                        <option value="MORNING SHIFT" ${pageObj.incomingShift === 'MORNING SHIFT' ? 'selected' : ''}>MORNING SHIFT</option>
+                                        <option value="LATE SHIFT" ${pageObj.incomingShift === 'LATE SHIFT' ? 'selected' : ''}>LATE SHIFT</option>
+                                        <option value="NIGHT SHIFT" ${pageObj.incomingShift === 'NIGHT SHIFT' ? 'selected' : ''}>NIGHT SHIFT</option>
+                                    </select>
+                                </td>
+                                <td colspan="2" class="dr-header-label">Hangar Out Date</td>
+                                <td class="dr-colon">:</td>
+                                <td colspan="3"><input type="text" class="dr-input-cell dr-edit-input" value="${(pageObj.hangarOutDate || '').toUpperCase()}" ${disAttr} oninput="drForceUpperInput(this); drPagesData[${pIdx}].hangarOutDate = this.value;"></td>
+                                <td colspan="2" style="font-size:10px; font-weight:600; text-align:right; padding-right:6px;">(Estimation/Actual)</td>
+                            </tr>
+
+                            <tr>
+                                <th rowspan="2" class="dr-th-main">No.</th>
+                                <th rowspan="2" class="dr-th-main">Reference No.</th>
+                                <th rowspan="2" colspan="4" class="dr-th-main">Description</th>
+                                <th colspan="3" class="dr-th-main">Status</th>
+                                <th rowspan="2" colspan="3" class="dr-th-main">Remarks</th>
+                            </tr>
+                            <tr>
+                                <th class="dr-th-main">O</th>
+                                <th class="dr-th-main">P</th>
+                                <th class="dr-th-main">C</th>
+                            </tr>
+                        </tbody>
+                        <tbody class="dr-items-body">
+                            ${rowsHtml}
+                        </tbody>
+                        <tbody>
+                            <tr>
+                                <td colspan="4" style="text-align:center; font-weight:700; font-size:11px; padding:3px;">Outgoing Crew</td>
+                                <td colspan="8" style="text-align:center; font-weight:700; font-size:11px; padding:3px;">Incoming Crew</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <table class="dr-sign-grid-table">
+                        <tbody>
+                            <tr>
+                                <th class="dr-th-main">Supervisor</th>
+                                <th class="dr-th-main">Manager</th>
+                                <th class="dr-th-main">Supervisor</th>
+                                <th class="dr-th-main">Manager</th>
+                            </tr>
+                            ${buildSignRow('Name', 'outSupName', 'outMgrName', 'inSupName', 'inMgrName', false)}
+                            ${buildSignRow('Id No', 'outSupId', 'outMgrId', 'inSupId', 'inMgrId', false)}
+                            ${buildSignRow('Time', 'outSupTime', 'outMgrTime', 'inSupTime', 'inMgrTime', false)}
+                            ${buildSignRow('Sign', 'outSupSign', 'outMgrSign', 'inSupSign', 'inMgrSign', true)}
+                        </tbody>
+                    </table>
+
+                    <div class="dr-footer-meta">
+                        <span>Feb.3.09 Form No. GMF/Q-392</span>
+                        <span>
+                            Page
+                            <input type="text" class="dr-edit-input" value="${(pageObj.pageNo || String(pIdx + 1)).toUpperCase()}" ${disAttr} oninput="drForceUpperInput(this); drPagesData[${pIdx}].pageNo = this.value;" style="width:24px; border:none; border-bottom:1px solid #000; text-align:center; font-size:10px; background:transparent;">
+                            of
+                            <input type="text" class="dr-edit-input" value="${(pageObj.pageTotal || String(drPagesData.length)).toUpperCase()}" ${disAttr} oninput="drForceUpperInput(this); drPagesData[${pIdx}].pageTotal = this.value;" style="width:24px; border:none; border-bottom:1px solid #000; text-align:center; font-size:10px; background:transparent;">
+                        </span>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
         applyPermissions();
+    }
+
+    function drToggleRowStatus(pageIdx, rowIdx, statusCode, isChecked) {
+        if (!isDailyReportAuthorized()) return;
+        const pageObj = drPagesData[pageIdx];
+        if (!pageObj || !pageObj.rows[rowIdx]) return;
+        pageObj.rows[rowIdx].status = isChecked ? statusCode : '';
+        drRenderAllPages();
     }
 
     async function drLoadReportData() {
         const meta = drGetSelectedKey();
-        const saved = await getStore(meta.key, null);
-
-        if (saved && Array.isArray(saved.pages) && saved.pages.length > 0) {
-            drPagesData = saved.pages.map((p, idx) => {
-                const base = drCreatePageObj(meta.dateStr, idx, saved.pages.length);
-                const merged = { ...base, ...p };
-                merged.rows = Array.isArray(p.rows) && p.rows.length > 0
-                    ? p.rows.map(r => ({
-                        refNo: (r.refNo || '').toUpperCase(),
-                        desc: (r.desc || '').toUpperCase(),
-                        status: (r.status || '').toUpperCase(),
-                        remarks: (r.remarks || '').toUpperCase(),
-                        isContinuation: Boolean(r.isContinuation)
-                    }))
-                    : drCreateEmptyRows(16);
-                return merged;
-            });
-        } else if (saved && typeof saved === 'object' && Array.isArray(saved.rows)) {
-            const single = drCreatePageObj(meta.dateStr, 0, 1);
-            const merged = { ...single, ...saved };
-            merged.rows = saved.rows.length > 0
-                ? saved.rows.map(r => ({
-                    refNo: (r.refNo || '').toUpperCase(),
-                    desc: (r.desc || '').toUpperCase(),
-                    status: (r.status || '').toUpperCase(),
-                    remarks: (r.remarks || '').toUpperCase(),
-                    isContinuation: Boolean(r.isContinuation)
-                }))
-                : drCreateEmptyRows(16);
-            drPagesData = [merged];
-        } else {
+        try {
+            let saved = await getStore(meta.key, null);
+            if (!saved && meta.handleByLine === 'ALL' && meta.legacyKey) {
+                saved = await getStore(meta.legacyKey, null);
+            }
+            if (saved && typeof saved === 'object') {
+                if (Array.isArray(saved.pages) && saved.pages.length > 0) {
+                    drPagesData = saved.pages.map((p, idx) => {
+                        const base = drCreatePageObj(p.date || meta.dateStr, idx, saved.pages.length);
+                        const merged = { ...base, ...p };
+                        merged.rows = Array.isArray(p.rows) && p.rows.length > 0
+                            ? p.rows.map(r => ({
+                                refNo: (r.refNo || '').toUpperCase(),
+                                desc: (r.desc || '').toUpperCase(),
+                                status: (r.status || '').toUpperCase(),
+                                remarks: (r.remarks || '').toUpperCase(),
+                                isContinuation: Boolean(r.isContinuation)
+                            }))
+                            : drCreateEmptyRows(16);
+                        return merged;
+                    });
+                } else {
+                    const legacyPage = drCreatePageObj(saved.date || meta.dateStr, 0, 1);
+                    Object.keys(legacyPage).forEach(k => {
+                        if (k !== 'rows' && saved[k] !== undefined) {
+                            legacyPage[k] = saved[k];
+                        }
+                    });
+                    if (Array.isArray(saved.rows) && saved.rows.length > 0) {
+                        legacyPage.rows = saved.rows.map(r => ({
+                            refNo: (r.refNo || '').toUpperCase(),
+                            desc: (r.desc || '').toUpperCase(),
+                            status: (r.status || '').toUpperCase(),
+                            remarks: (r.remarks || '').toUpperCase(),
+                            isContinuation: Boolean(r.isContinuation)
+                        }));
+                    }
+                    drPagesData = [legacyPage];
+                }
+            } else {
+                drPagesData = [drCreatePageObj(meta.dateStr, 0, 1)];
+            }
+        } catch (err) {
+            console.error("Gagal load Daily Report:", err);
             drPagesData = [drCreatePageObj(meta.dateStr, 0, 1)];
         }
 
@@ -5434,18 +5430,18 @@
 
     async function drSaveReportData() {
         if (!isDailyReportAuthorized()) {
-            alert('Akses Ditolak: Hanya user Production (login: tjn / captain) atau Admin yang dapat menyimpan Daily Report.');
+            alert('Akses Ditolak: Login sebagai PRODUCTION (tjn / captain) atau ADMIN untuk menyimpan Daily Report.');
             return;
         }
         const meta = drGetSelectedKey();
         drRefreshPageNumbers();
-
+        const firstPage = drPagesData[0] || drCreatePageObj(meta.dateStr, 0, 1);
         const payload = {
+            ...firstPage,
             pages: drPagesData,
-            updatedAt: new Date().toISOString(),
             unit: meta.unit,
-            line: meta.line,
-            dateFilter: meta.dateStr
+            handleByLine: meta.handleByLine,
+            updatedAt: new Date().toISOString()
         };
 
         try {
@@ -5453,151 +5449,145 @@
             if (error) throw error;
             showToastNotification();
         } catch (err) {
-            console.error('Gagal menyimpan Daily Report:', err);
-            alert('Terjadi kendala saat menyimpan Daily Report ke database.');
+            console.error("Gagal simpan Daily Report:", err);
+            alert("Gagal menyimpan Daily Report ke database.");
         }
     }
 
-    // Export langsung ke file .PDF menggunakan html2pdf.js (Landscape A4, mengganti input/select menjadi teks statis presisi)
     async function drDownloadPrint() {
-        const container = document.getElementById('drPagesContainer');
-        const btn = document.getElementById('drBtnDownloadPdf');
-        if (!container) return;
-
-        if (typeof html2pdf === 'undefined') {
-            alert('Library PDF sedang dimuat. Silakan coba beberapa detik lagi.');
+        const pagesContainer = document.getElementById('drPagesContainer');
+        if (!pagesContainer) {
+            window.print();
             return;
         }
 
-        const originalBtnText = btn ? btn.innerHTML : '📄 DOWNLOAD PDF';
-        if (btn) {
-            btn.disabled = true;
-            btn.innerHTML = '⏳ GENERATING PDF...';
-        }
-
         const meta = drGetSelectedKey();
-        const firstAc = (drPagesData[0]?.acReg || 'REPORT').replace(/[^A-Z0-9-]/gi, '');
-        const linePart = meta.line !== 'ALL' ? `_${meta.line.replace(/\s+/g, '')}` : '';
-        const datePart = meta.dateStr.replace(/\//g, '-');
-        const filename = `DAILY_REPORT_${meta.unit}${linePart}_${firstAc}_${datePart}.pdf`;
+        const linePart = meta.handleByLine && meta.handleByLine !== 'ALL' ? `_${meta.handleByLine.replace(/\s+/g, '_')}` : '';
+        const filename = `DAILY_REPORT_${meta.unit}${linePart}_${meta.dateStr.replace(/\//g, '-')}.pdf`;
 
-        // Buat staging wrapper sementara di luar layar agar seluruh elemen <input> dan <select> dikonversi menjadi teks statis yang tajam
-        const stagingHost = document.createElement('div');
-        stagingHost.style.position = 'fixed';
-        stagingHost.style.left = '-99999px';
-        stagingHost.style.top = '0';
-        stagingHost.style.background = '#ffffff';
-        stagingHost.style.zIndex = '-1';
+        const tempHost = document.createElement('div');
+        tempHost.style.position = 'fixed';
+        tempHost.style.left = '-99999px';
+        tempHost.style.top = '0';
+        tempHost.style.width = '1040px';
+        tempHost.style.background = '#ffffff';
+        tempHost.style.zIndex = '-1';
 
-        const sheets = container.querySelectorAll('.dr-paper-sheet');
-        sheets.forEach((sheet, idx) => {
-            const clone = sheet.cloneNode(true);
-            clone.classList.add('dr-pdf-export-sheet');
-            if (idx > 0) {
-                clone.style.pageBreakBefore = 'always';
-                clone.style.breakBefore = 'page';
-            }
-
-            // Konversi semua <select> menjadi teks statis
-            const origSelects = sheet.querySelectorAll('select');
-            const cloneSelects = clone.querySelectorAll('select');
-            origSelects.forEach((origSel, sIdx) => {
-                const targetSel = cloneSelects[sIdx];
-                if (!targetSel) return;
-                const val = origSel.value || '';
-                const span = document.createElement('span');
-                span.className = 'dr-pdf-static-text';
-                span.textContent = val;
-                targetSel.parentNode.replaceChild(span, targetSel);
-            });
-
-            // Konversi semua <input> (text & checkbox) menjadi teks/kotak centang statis
-            const origInputs = sheet.querySelectorAll('input');
-            const cloneInputs = clone.querySelectorAll('input');
-            origInputs.forEach((origInp, iIdx) => {
-                const targetInp = cloneInputs[iIdx];
-                if (!targetInp) return;
-
-                if (origInp.type === 'checkbox') {
-                    const box = document.createElement('span');
-                    box.className = 'dr-pdf-chk-box';
-                    box.textContent = origInp.checked ? '✓' : '';
-                    targetInp.parentNode.replaceChild(box, targetInp);
-                } else {
-                    const span = document.createElement('span');
-                    span.className = 'dr-pdf-static-text' + (origInp.classList.contains('dr-ref-input') ? ' center' : '');
-                    if (origInp.style.borderBottom) {
-                        span.style.borderBottom = '1px solid #000000';
-                        span.style.width = origInp.style.width || '24px';
-                        span.style.textAlign = 'center';
-                    }
-                    span.textContent = (origInp.value || '').toUpperCase();
-                    targetInp.parentNode.replaceChild(span, targetInp);
-                }
-            });
-
-            stagingHost.appendChild(clone);
+        const cloneContainer = pagesContainer.cloneNode(true);
+        const origSelects = pagesContainer.querySelectorAll('select');
+        const clonedSelects = cloneContainer.querySelectorAll('select');
+        origSelects.forEach((origSel, idx) => {
+            const clonedSel = clonedSelects[idx];
+            if (!clonedSel) return;
+            const span = document.createElement('span');
+            span.textContent = (origSel.value || '').toUpperCase();
+            span.style.display = 'inline-block';
+            span.style.width = '100%';
+            span.style.fontSize = '10.5px';
+            span.style.fontWeight = clonedSel.style.fontWeight || '700';
+            span.style.color = '#000000';
+            span.style.textTransform = 'uppercase';
+            clonedSel.parentNode.replaceChild(span, clonedSel);
         });
 
-        document.body.appendChild(stagingHost);
+        const origInputs = pagesContainer.querySelectorAll('input');
+        const clonedInputs = cloneContainer.querySelectorAll('input');
+        origInputs.forEach((origInp, idx) => {
+            const clonedInp = clonedInputs[idx];
+            if (!clonedInp) return;
+            if (origInp.type === 'checkbox') {
+                const box = document.createElement('span');
+                box.style.display = 'inline-block';
+                box.style.width = '11px';
+                box.style.height = '11px';
+                box.style.border = '1px solid #000000';
+                box.style.fontSize = '9px';
+                box.style.fontWeight = '800';
+                box.style.lineHeight = '10px';
+                box.style.textAlign = 'center';
+                box.style.color = '#000000';
+                box.textContent = origInp.checked ? '✓' : '';
+                clonedInp.parentNode.replaceChild(box, clonedInp);
+            } else {
+                const span = document.createElement('span');
+                span.textContent = (origInp.value || '').toUpperCase();
+                span.style.display = 'inline-block';
+                span.style.width = clonedInp.style.width || '100%';
+                span.style.fontSize = origInp.style.fontSize || '11px';
+                span.style.fontWeight = origInp.style.fontWeight || '400';
+                span.style.color = '#000000';
+                span.style.textAlign = origInp.classList.contains('dr-ref-input') ? 'center' : (origInp.style.textAlign || 'left');
+                if (origInp.style.borderBottom) {
+                    span.style.borderBottom = origInp.style.borderBottom;
+                    span.style.minWidth = '22px';
+                }
+                clonedInp.parentNode.replaceChild(span, clonedInp);
+            }
+        });
+
+        cloneContainer.querySelectorAll('.dr-paper-sheet').forEach((sheet, i, arr) => {
+            sheet.style.boxShadow = 'none';
+            sheet.style.border = 'none';
+            sheet.style.margin = '0';
+            sheet.style.padding = '8px 10px';
+            sheet.style.maxWidth = '100%';
+            sheet.style.minWidth = '0';
+            sheet.style.width = '100%';
+            if (i < arr.length - 1) {
+                sheet.style.pageBreakAfter = 'always';
+                sheet.style.breakAfter = 'page';
+            }
+        });
+
+        tempHost.appendChild(cloneContainer);
+        document.body.appendChild(tempHost);
 
         try {
-            const opt = {
-                margin: [6, 6, 6, 6],
-                filename: filename,
-                image: { type: 'jpeg', quality: 0.98 },
-                html2canvas: {
-                    scale: 2,
-                    useCORS: true,
-                    backgroundColor: '#ffffff',
-                    logging: false
-                },
-                jsPDF: {
-                    unit: 'mm',
-                    format: 'a4',
-                    orientation: 'landscape'
-                },
-                pagebreak: { mode: ['css', 'legacy'] }
-            };
-
-            await html2pdf().set(opt).from(stagingHost).save();
+            if (typeof html2pdf === 'function') {
+                await html2pdf().set({
+                    margin: [6, 6, 6, 6],
+                    filename: filename,
+                    image: { type: 'jpeg', quality: 0.98 },
+                    html2canvas: { scale: 2, useCORS: true, logging: false, backgroundColor: '#ffffff' },
+                    jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
+                }).from(cloneContainer).save();
+            } else {
+                window.print();
+            }
         } catch (err) {
-            console.error('Gagal mengunduh PDF Daily Report:', err);
-            alert('Terjadi kendala saat membuat file PDF.');
+            console.error("Gagal generate PDF:", err);
+            window.print();
         } finally {
-            if (stagingHost && stagingHost.parentNode) {
-                stagingHost.parentNode.removeChild(stagingHost);
-            }
-            if (btn) {
-                btn.disabled = false;
-                btn.innerHTML = originalBtnText;
-            }
+            if (tempHost.parentNode) tempHost.parentNode.removeChild(tempHost);
         }
     }
 
+    // INITIALIZATION
     // ==========================================
-    // STARTUP SEQUENCE (PRESERVE ACTIVE TAB ON RELOAD)
-    // ==========================================
-    async function initApp() {
-        await Promise.all([
-            loadHomeData(),
-            loadData()
-        ]);
+    window.addEventListener('DOMContentLoaded', async () => {
+        if (currentUserRole === 'manager' && managerUnit) {
+            currentUnit = managerUnit;
+            localStorage.setItem('active_unit', currentUnit);
+        }
+
+        await loadHomeData();
+        await loadData();
+        await loadPpcRegistrations();
 
         let savedTab = 'home-dashboard';
         try {
-            const storedTab = sessionStorage.getItem('lastActiveTab');
-            if (storedTab && document.getElementById(storedTab)) {
-                savedTab = storedTab;
+            const lastTab = sessionStorage.getItem('lastActiveTab');
+            if (lastTab && document.getElementById(lastTab)) {
+                savedTab = lastTab;
             }
-        } catch (e) {}
+        } catch (err) {}
 
         if (savedTab !== 'home-dashboard') {
             await switchTab(null, savedTab);
+        } else {
+            updateSaveButtonVisibility();
         }
-    }
-
-    initApp();
+    });
 </script>
 
 </body>

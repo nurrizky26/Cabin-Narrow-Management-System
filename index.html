@@ -68,7 +68,7 @@
         .nav-tabs {
             display: flex; height: 100%; align-items: center; overflow: hidden;
             transition: max-width 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s ease;
-            max-width: 750px; opacity: 1; white-space: nowrap;
+            max-width: 900px; opacity: 1; white-space: nowrap;
         }
         .nav-tabs.minimized {
             max-width: 0; opacity: 0; pointer-events: none;
@@ -424,6 +424,157 @@
             pointer-events: auto;
             transform: translate(-50%, -50%) scale(1);
         }
+
+        /* ==========================================
+           DAILY REPORT SHEET & PRINT STYLES
+           ========================================== */
+        .dr-paper-sheet {
+            width: 100%;
+            max-width: 1120px;
+            margin: 0 auto;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            padding: 20px 24px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+            color: #000000;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+        .dr-paper-sheet * {
+            font-family: Arial, Helvetica, sans-serif;
+        }
+        .dr-title {
+            text-align: center;
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+            color: #000000;
+            text-transform: uppercase;
+        }
+        .dr-form-table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+            border: 1.5px solid #000000;
+        }
+        .dr-form-table th,
+        .dr-form-table td {
+            border: 1px solid #000000;
+            padding: 2px 5px;
+            font-size: 11px;
+            color: #000000;
+            vertical-align: middle;
+            white-space: normal;
+            overflow: visible;
+            line-height: 1.25;
+        }
+        .dr-header-label {
+            font-weight: 700;
+            font-size: 10.5px;
+            background: #ffffff;
+            white-space: nowrap;
+        }
+        .dr-colon {
+            text-align: center;
+            font-weight: 700;
+            width: 14px;
+            padding: 2px 0 !important;
+        }
+        .dr-input-cell {
+            width: 100%;
+            border: none;
+            background: transparent;
+            font-size: 11px;
+            color: #000000;
+            outline: none;
+            padding: 1px 2px;
+        }
+        .dr-input-cell:focus {
+            background: #eff6ff;
+        }
+        .dr-th-main {
+            font-weight: 700;
+            text-align: center;
+            background: #f8fafc;
+            font-size: 11px;
+            padding: 4px 4px !important;
+        }
+        .dr-row-item td {
+            height: 22px;
+            padding: 1px 4px;
+        }
+        .dr-chk {
+            width: 13px;
+            height: 13px;
+            cursor: pointer;
+            accent-color: #000000;
+            margin: 0;
+            vertical-align: middle;
+        }
+        .dr-sign-box {
+            height: 26px;
+        }
+        .dr-footer-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 4px;
+            font-size: 10px;
+            color: #000000;
+        }
+
+        @media print {
+            @page {
+                size: A4 landscape;
+                margin: 8mm;
+            }
+            body {
+                background: #ffffff !important;
+                height: auto !important;
+                overflow: visible !important;
+                display: block !important;
+            }
+            .sidebar-nav,
+            #loadingOverlay,
+            #saveToastPopup,
+            .dr-no-print,
+            body > div:last-of-type {
+                display: none !important;
+            }
+            .main-wrapper {
+                padding: 0 !important;
+                margin: 0 !important;
+                overflow: visible !important;
+                display: block !important;
+            }
+            .sheet-content {
+                display: none !important;
+            }
+            #daily-report {
+                display: block !important;
+                height: auto !important;
+                overflow: visible !important;
+            }
+            #drScrollWrapper {
+                padding: 0 !important;
+                overflow: visible !important;
+                background: #ffffff !important;
+            }
+            .dr-paper-sheet {
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+                max-width: 100% !important;
+                width: 100% !important;
+            }
+            .dr-input-cell {
+                background: transparent !important;
+            }
+            .dr-th-main {
+                background: #ffffff !important;
+                -webkit-print-color-adjust: exact;
+            }
+        }
     </style>
 </head>
 <body>
@@ -470,6 +621,7 @@
             <button class="nav-tab" onclick="switchTab(event, 'distribution')">AVAILABILITY</button>
             <button class="nav-tab" onclick="switchTab(event, 'schedule')">DISTRIBUTION MP</button>
             <button class="nav-tab" onclick="switchTab(event, 'ppc-dashboard')">PPC DASHBOARD</button>
+            <button class="nav-tab" onclick="switchTab(event, 'daily-report')">DAILY REPORT</button>
         </div>
         <button type="button" id="btnHamburgerToggle" class="btn-hamburger-menu" onclick="toggleNavTabsMenu()" title="Tampilkan / Sembunyikan Menu Tab">
             <span></span>
@@ -1042,6 +1194,225 @@
                         <button type="submit" class="btn btn-primary">SIMPAN DATA</button>
                     </div>
                 </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 4: DAILY REPORT (HAND OVER MAINTENANCE STATUS) -->
+    <div id="daily-report" class="sheet-content">
+        <!-- Toolbar Filter Tanggal, Bulan, Tahun, Tambah Baris, & Print/Download -->
+        <div class="data-card dr-no-print" style="flex: 0 0 auto; padding: 10px 15px; margin-bottom: 10px; display: flex; flex-direction: row; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                <h2 style="margin: 0; font-size: 14px; font-weight: 800; color: var(--dark);">📋 DAILY REPORT</h2>
+                <div style="display: flex; align-items: center; gap: 6px; background: #f8fafc; padding: 4px 10px; border-radius: 6px; border: 1px solid #e2e8f0;">
+                    <label style="font-size: 10px; font-weight: 800; color: var(--text-muted);">TANGGAL:</label>
+                    <select id="drSelectDay" class="filter-select" onchange="drOnDateFilterChange()" style="height: 26px; font-weight: 700;"></select>
+                    <label style="font-size: 10px; font-weight: 800; color: var(--text-muted);">BULAN:</label>
+                    <select id="drSelectMonth" class="filter-select" onchange="drOnDateFilterChange()" style="height: 26px; font-weight: 700;">
+                        <option value="01">JANUARI</option>
+                        <option value="02">FEBRUARI</option>
+                        <option value="03">MARET</option>
+                        <option value="04">APRIL</option>
+                        <option value="05">MEI</option>
+                        <option value="06">JUNI</option>
+                        <option value="07">JULI</option>
+                        <option value="08">AGUSTUS</option>
+                        <option value="09">SEPTEMBER</option>
+                        <option value="10">OKTOBER</option>
+                        <option value="11">NOVEMBER</option>
+                        <option value="12">DESEMBER</option>
+                    </select>
+                    <label style="font-size: 10px; font-weight: 800; color: var(--text-muted);">TAHUN:</label>
+                    <select id="drSelectYear" class="filter-select" onchange="drOnDateFilterChange()" style="height: 26px; font-weight: 700;"></select>
+                </div>
+                <div style="display: flex; align-items: center; gap: 6px; background: #f8fafc; padding: 4px 10px; border-radius: 6px; border: 1px solid #e2e8f0;">
+                    <label style="font-size: 10px; font-weight: 800; color: var(--text-muted);">UNIT / SHEET:</label>
+                    <select id="drSelectUnit" class="filter-select" onchange="drLoadReportData()" style="height: 26px; font-weight: 800; color: var(--primary);">
+                        <option value="TJN-1">TJN-1</option>
+                        <option value="TJN-2">TJN-2</option>
+                        <option value="TJN-3">TJN-3</option>
+                        <option value="TJN-4" selected>TJN-4</option>
+                        <option value="TJN-5">TJN-5</option>
+                        <option value="TJN-6">TJN-6</option>
+                    </select>
+                </div>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                <button type="button" class="btn" style="background: #e2e8f0; color: #1e293b;" onclick="drAddRow()">+ BARIS</button>
+                <button type="button" class="btn" style="background: #fee2e2; color: #991b1b;" onclick="drRemoveLastRow()">- BARIS</button>
+                <button type="button" class="btn btn-primary" onclick="drSaveReportData()">💾 SIMPAN REPORT</button>
+                <button type="button" class="btn" style="background: #059669; color: white;" onclick="drDownloadPrint()">🖨️ DOWNLOAD / PRINT PDF</button>
+            </div>
+        </div>
+
+        <!-- Area Kertas Form Isian Sesuai Format Gambar -->
+        <div id="drScrollWrapper" style="flex: 1; overflow-y: auto; padding: 10px; background: #e2e8f0; border-radius: 8px;">
+            <div class="dr-paper-sheet" id="drPrintablePaper">
+                <div class="dr-title">HAND OVER MAINTENANCE STATUS</div>
+
+                <table class="dr-form-table">
+                    <colgroup>
+                        <col style="width: 34px;">
+                        <col style="width: 112px;">
+                        <col style="width: 14px;">
+                        <col style="width: 245px;">
+                        <col style="width: 138px;">
+                        <col style="width: 14px;">
+                        <col style="width: 30px;">
+                        <col style="width: 30px;">
+                        <col style="width: 30px;">
+                        <col style="width: 215px;">
+                    </colgroup>
+
+                    <!-- HEADER BLOCK (5 BARIS SESUAI GAMBAR) -->
+                    <tbody>
+                        <tr>
+                            <td colspan="2" class="dr-header-label">Date</td>
+                            <td class="dr-colon">:</td>
+                            <td><input type="text" id="dr_date" class="dr-input-cell" placeholder="DD/MM/YYYY"></td>
+                            <td class="dr-header-label">Aircraft Registration</td>
+                            <td class="dr-colon">:</td>
+                            <td colspan="4"><input type="text" id="dr_acReg" class="dr-input-cell" placeholder="PK-XXX"></td>
+                        </tr>
+                        <tr>
+                            <td colspan="2" class="dr-header-label">Outgoing Crew</td>
+                            <td class="dr-colon">:</td>
+                            <td><input type="text" id="dr_outgoingCrew" class="dr-input-cell"></td>
+                            <td class="dr-header-label">Type of Inspection</td>
+                            <td class="dr-colon">:</td>
+                            <td colspan="4"><input type="text" id="dr_typeInspection" class="dr-input-cell"></td>
+                        </tr>
+                        <tr>
+                            <td colspan="2" class="dr-header-label">Shift</td>
+                            <td class="dr-colon">:</td>
+                            <td><input type="text" id="dr_outgoingShift" class="dr-input-cell"></td>
+                            <td class="dr-header-label">Work Order No</td>
+                            <td class="dr-colon">:</td>
+                            <td colspan="4"><input type="text" id="dr_woNo" class="dr-input-cell"></td>
+                        </tr>
+                        <tr>
+                            <td colspan="2" class="dr-header-label">Incoming Crew</td>
+                            <td class="dr-colon">:</td>
+                            <td><input type="text" id="dr_incomingCrew" class="dr-input-cell"></td>
+                            <td class="dr-header-label">Hangar In Date</td>
+                            <td class="dr-colon">:</td>
+                            <td colspan="4"><input type="text" id="dr_hangarInDate" class="dr-input-cell"></td>
+                        </tr>
+                        <tr>
+                            <td colspan="2" class="dr-header-label">Shift</td>
+                            <td class="dr-colon">:</td>
+                            <td><input type="text" id="dr_incomingShift" class="dr-input-cell"></td>
+                            <td class="dr-header-label">Hangar Out Date</td>
+                            <td class="dr-colon">:</td>
+                            <td colspan="3"><input type="text" id="dr_hangarOutDate" class="dr-input-cell"></td>
+                            <td style="text-align: right; font-weight: 700; font-size: 10.5px;">(Estimation/Actual)</td>
+                        </tr>
+
+                        <!-- TABLE COLUMN HEADERS -->
+                        <tr>
+                            <th rowspan="2" class="dr-th-main">No.</th>
+                            <th rowspan="2" colspan="2" class="dr-th-main">Reference No.</th>
+                            <th rowspan="2" colspan="3" class="dr-th-main">Description</th>
+                            <th colspan="3" class="dr-th-main">Status</th>
+                            <th rowspan="2" class="dr-th-main">Remarks</th>
+                        </tr>
+                        <tr>
+                            <th class="dr-th-main">O</th>
+                            <th class="dr-th-main">P</th>
+                            <th class="dr-th-main">C</th>
+                        </tr>
+                    </tbody>
+
+                    <!-- BODY ROWS (ITEMS) -->
+                    <tbody id="drItemsBody"></tbody>
+
+                    <!-- SIGNATURE FOOTER BLOCK (SESUAI GAMBAR) -->
+                    <tbody>
+                        <tr>
+                            <td colspan="5" class="dr-th-main">Outgoing Crew</td>
+                            <td colspan="5" class="dr-th-main">Incoming Crew</td>
+                        </tr>
+                        <tr>
+                            <td colspan="3" class="dr-th-main">Supervisor</td>
+                            <td colspan="2" class="dr-th-main">Manager</td>
+                            <td colspan="3" class="dr-th-main">Supervisor</td>
+                            <td colspan="2" class="dr-th-main">Manager</td>
+                        </tr>
+                        <tr>
+                            <td colspan="2" class="dr-header-label">Name</td>
+                            <td class="dr-colon">:</td>
+                            <td><input type="text" id="dr_outSupName" class="dr-input-cell"></td>
+                            <td>
+                                <div style="display:flex; align-items:center;">
+                                    <span style="font-weight:700; width:46px; font-size:10.5px;">Name</span>
+                                    <span style="font-weight:700; width:12px; text-align:center;">:</span>
+                                    <input type="text" id="dr_outMgrName" class="dr-input-cell" style="flex:1;">
+                                </div>
+                            </td>
+                            <td colspan="2" class="dr-header-label">Name</td>
+                            <td class="dr-colon">:</td>
+                            <td colspan="2"><input type="text" id="dr_inSupName" class="dr-input-cell"></td>
+                        </tr>
+                        <tr>
+                            <td colspan="2" class="dr-header-label">Id No</td>
+                            <td class="dr-colon">:</td>
+                            <td><input type="text" id="dr_outSupId" class="dr-input-cell"></td>
+                            <td>
+                                <div style="display:flex; align-items:center;">
+                                    <span style="font-weight:700; width:46px; font-size:10.5px;">Id No</span>
+                                    <span style="font-weight:700; width:12px; text-align:center;">:</span>
+                                    <input type="text" id="dr_outMgrId" class="dr-input-cell" style="flex:1;">
+                                </div>
+                            </td>
+                            <td colspan="2" class="dr-header-label">Id No</td>
+                            <td class="dr-colon">:</td>
+                            <td colspan="2"><input type="text" id="dr_inSupId" class="dr-input-cell"></td>
+                        </tr>
+                        <tr>
+                            <td colspan="2" class="dr-header-label">Time</td>
+                            <td class="dr-colon">:</td>
+                            <td><input type="text" id="dr_outSupTime" class="dr-input-cell"></td>
+                            <td>
+                                <div style="display:flex; align-items:center;">
+                                    <span style="font-weight:700; width:46px; font-size:10.5px;">Time</span>
+                                    <span style="font-weight:700; width:12px; text-align:center;">:</span>
+                                    <input type="text" id="dr_outMgrTime" class="dr-input-cell" style="flex:1;">
+                                </div>
+                            </td>
+                            <td colspan="2" class="dr-header-label">Time</td>
+                            <td class="dr-colon">:</td>
+                            <td colspan="2"><input type="text" id="dr_inSupTime" class="dr-input-cell"></td>
+                        </tr>
+                        <tr>
+                            <td colspan="2" class="dr-header-label dr-sign-box" style="vertical-align: top;">Sign</td>
+                            <td class="dr-colon" style="vertical-align: top;">:</td>
+                            <td class="dr-sign-box"></td>
+                            <td class="dr-sign-box" style="vertical-align: top;">
+                                <div style="display:flex; align-items:flex-start;">
+                                    <span style="font-weight:700; width:46px; font-size:10.5px;">Sign</span>
+                                    <span style="font-weight:700; width:12px; text-align:center;">:</span>
+                                </div>
+                            </td>
+                            <td colspan="2" class="dr-header-label dr-sign-box" style="vertical-align: top;">Sign</td>
+                            <td class="dr-colon" style="vertical-align: top;">:</td>
+                            <td colspan="2" class="dr-sign-box"></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- Note: Incoming Crew Manager terpisah kolom agar presisi 4 kolom tanda tangan -->
+                <div style="display:none;" id="drFourColSignatureHelper"></div>
+
+                <div class="dr-footer-meta">
+                    <div style="font-style: italic; font-weight: 600;">Feb.3.09 Form No. GMF/Q-392</div>
+                    <div style="display: flex; align-items: center; gap: 4px; font-weight: 700;">
+                        <span>Page</span>
+                        <input type="text" id="dr_pageNo" value="1" style="width: 24px; border: none; border-bottom: 1px dotted #000; text-align: center; font-size: 10px; font-weight: 700; outline: none;">
+                        <span>of</span>
+                        <input type="text" id="dr_pageTotal" value="1" style="width: 24px; border: none; border-bottom: 1px dotted #000; text-align: center; font-size: 10px; font-weight: 700; outline: none;">
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -1934,7 +2305,7 @@
         } catch (err) {}
 
         const unitSel = document.getElementById('unitSelectorWrapper');
-        if (unitSel) unitSel.style.display = (id === 'ppc-dashboard' || id === 'home-dashboard') ? 'none' : 'flex';
+        if (unitSel) unitSel.style.display = (id === 'ppc-dashboard' || id === 'home-dashboard' || id === 'daily-report') ? 'none' : 'flex';
 
         if(id === 'schedule') {
             // Sinkronisasi RTS, Handle by Line, dan Maintenance Type terbaru dari database sebelum render DISTRIBUTION MP
@@ -1966,6 +2337,9 @@
         if(id === 'distribution') renderTable();
         if(id === 'ppc-dashboard') {
             loadPpcRegistrations();
+        }
+        if(id === 'daily-report') {
+            drInitTab();
         }
 
         updateSaveButtonVisibility();
@@ -3859,39 +4233,372 @@
     }
 
     // ==========================================
-    // INITIALIZATION RUN
+    // SCRIPTS FOR DAILY REPORT TAB
     // ==========================================
-    function initActiveTab() {
-        let isReload = false;
-        try {
-            const perfEntries = (window.performance && window.performance.getEntriesByType) ? window.performance.getEntriesByType('navigation') : [];
-            isReload = (perfEntries.length > 0 && perfEntries[0].type === 'reload') || 
-                       (window.performance && window.performance.navigation && window.performance.navigation.type === 1);
-        } catch (e) {}
+    let drInitialized = false;
+    let drRowsData = [];
 
-        let savedTab = null;
-        if (isReload) {
-            try {
-                savedTab = sessionStorage.getItem('lastActiveTab');
-            } catch (e) {}
+    function drCreateEmptyRows(count = 16) {
+        const arr = [];
+        for (let i = 0; i < count; i++) {
+            arr.push({ refNo: '', desc: '', status: '', remarks: '' });
         }
-
-        const targetTab = savedTab || 'home-dashboard';
-        switchTab(null, targetTab);
+        return arr;
     }
 
-    window.addEventListener('DOMContentLoaded', async () => {
-        initActiveTab();
+    function drInitTab() {
+        if (!drInitialized) {
+            const daySel = document.getElementById('drSelectDay');
+            const yearSel = document.getElementById('drSelectYear');
+            const now = new Date();
+
+            if (daySel && daySel.options.length === 0) {
+                for (let d = 1; d <= 31; d++) {
+                    const val = String(d).padStart(2, '0');
+                    const opt = document.createElement('option');
+                    opt.value = val;
+                    opt.textContent = val;
+                    daySel.appendChild(opt);
+                }
+            }
+
+            if (yearSel && yearSel.options.length === 0) {
+                const curYear = now.getFullYear();
+                for (let y = curYear - 3; y <= curYear + 3; y++) {
+                    const opt = document.createElement('option');
+                    opt.value = String(y);
+                    opt.textContent = String(y);
+                    yearSel.appendChild(opt);
+                }
+            }
+
+            if (daySel) daySel.value = String(now.getDate()).padStart(2, '0');
+            const monthSel = document.getElementById('drSelectMonth');
+            if (monthSel) monthSel.value = String(now.getMonth() + 1).padStart(2, '0');
+            if (yearSel) yearSel.value = String(now.getFullYear());
+
+            const unitSel = document.getElementById('drSelectUnit');
+            if (unitSel && ['TJN-1', 'TJN-2', 'TJN-3', 'TJN-4', 'TJN-5', 'TJN-6'].includes(currentUnit)) {
+                unitSel.value = currentUnit;
+            }
+
+            drFixSignatureTableColumns();
+            drInitialized = true;
+        }
+        drLoadReportData();
+    }
+
+    // Memastikan 4 kolom tanda tangan (Supervisor & Manager untuk Outgoing dan Incoming) rapi sejajar
+    function drFixSignatureTableColumns() {
+        const paper = document.getElementById('drPrintablePaper');
+        if (!paper) return;
+        const tables = paper.querySelectorAll('table');
+        if (tables.length === 0) return;
+        const mainTable = tables[0];
+        const tbodies = mainTable.querySelectorAll('tbody');
+        if (tbodies.length < 3) return;
+        const signTbody = tbodies[2];
+
+        signTbody.innerHTML = `
+            <tr>
+                <td colspan="5" class="dr-th-main">Outgoing Crew</td>
+                <td colspan="5" class="dr-th-main">Incoming Crew</td>
+            </tr>
+            <tr>
+                <td colspan="3" class="dr-th-main">Supervisor</td>
+                <td colspan="2" class="dr-th-main">Manager</td>
+                <td colspan="3" class="dr-th-main">Supervisor</td>
+                <td colspan="2" class="dr-th-main">Manager</td>
+            </tr>
+            <tr>
+                <td colspan="2" class="dr-header-label">Name</td>
+                <td class="dr-colon">:</td>
+                <td><input type="text" id="dr_outSupName" class="dr-input-cell"></td>
+                <td style="padding:0;">
+                    <table style="width:100%; border-collapse:collapse; table-layout:fixed;">
+                        <tr>
+                            <td style="border:none; width:46px; font-weight:700; font-size:10.5px; padding:2px 4px;">Name</td>
+                            <td style="border:none; width:12px; font-weight:700; text-align:center; padding:2px 0;">:</td>
+                            <td style="border:none; padding:1px 3px;"><input type="text" id="dr_outMgrName" class="dr-input-cell"></td>
+                        </tr>
+                    </table>
+                </td>
+                <td colspan="2" class="dr-header-label">Name</td>
+                <td class="dr-colon">:</td>
+                <td colspan="2" style="padding:0;">
+                    <table style="width:100%; border-collapse:collapse; table-layout:fixed;">
+                        <tr>
+                            <td style="border:none; border-right:1px solid #000; width:50%; padding:1px 3px;"><input type="text" id="dr_inSupName" class="dr-input-cell"></td>
+                            <td style="border:none; width:46px; font-weight:700; font-size:10.5px; padding:2px 4px;">Name</td>
+                            <td style="border:none; width:12px; font-weight:700; text-align:center; padding:2px 0;">:</td>
+                            <td style="border:none; padding:1px 3px;"><input type="text" id="dr_inMgrName" class="dr-input-cell"></td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2" class="dr-header-label">Id No</td>
+                <td class="dr-colon">:</td>
+                <td><input type="text" id="dr_outSupId" class="dr-input-cell"></td>
+                <td style="padding:0;">
+                    <table style="width:100%; border-collapse:collapse; table-layout:fixed;">
+                        <tr>
+                            <td style="border:none; width:46px; font-weight:700; font-size:10.5px; padding:2px 4px;">Id No</td>
+                            <td style="border:none; width:12px; font-weight:700; text-align:center; padding:2px 0;">:</td>
+                            <td style="border:none; padding:1px 3px;"><input type="text" id="dr_outMgrId" class="dr-input-cell"></td>
+                        </tr>
+                    </table>
+                </td>
+                <td colspan="2" class="dr-header-label">Id No</td>
+                <td class="dr-colon">:</td>
+                <td colspan="2" style="padding:0;">
+                    <table style="width:100%; border-collapse:collapse; table-layout:fixed;">
+                        <tr>
+                            <td style="border:none; border-right:1px solid #000; width:50%; padding:1px 3px;"><input type="text" id="dr_inSupId" class="dr-input-cell"></td>
+                            <td style="border:none; width:46px; font-weight:700; font-size:10.5px; padding:2px 4px;">Id No</td>
+                            <td style="border:none; width:12px; font-weight:700; text-align:center; padding:2px 0;">:</td>
+                            <td style="border:none; padding:1px 3px;"><input type="text" id="dr_inMgrId" class="dr-input-cell"></td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2" class="dr-header-label">Time</td>
+                <td class="dr-colon">:</td>
+                <td><input type="text" id="dr_outSupTime" class="dr-input-cell"></td>
+                <td style="padding:0;">
+                    <table style="width:100%; border-collapse:collapse; table-layout:fixed;">
+                        <tr>
+                            <td style="border:none; width:46px; font-weight:700; font-size:10.5px; padding:2px 4px;">Time</td>
+                            <td style="border:none; width:12px; font-weight:700; text-align:center; padding:2px 0;">:</td>
+                            <td style="border:none; padding:1px 3px;"><input type="text" id="dr_outMgrTime" class="dr-input-cell"></td>
+                        </tr>
+                    </table>
+                </td>
+                <td colspan="2" class="dr-header-label">Time</td>
+                <td class="dr-colon">:</td>
+                <td colspan="2" style="padding:0;">
+                    <table style="width:100%; border-collapse:collapse; table-layout:fixed;">
+                        <tr>
+                            <td style="border:none; border-right:1px solid #000; width:50%; padding:1px 3px;"><input type="text" id="dr_inSupTime" class="dr-input-cell"></td>
+                            <td style="border:none; width:46px; font-weight:700; font-size:10.5px; padding:2px 4px;">Time</td>
+                            <td style="border:none; width:12px; font-weight:700; text-align:center; padding:2px 0;">:</td>
+                            <td style="border:none; padding:1px 3px;"><input type="text" id="dr_inMgrTime" class="dr-input-cell"></td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2" class="dr-header-label dr-sign-box" style="vertical-align: top;">Sign</td>
+                <td class="dr-colon" style="vertical-align: top;">:</td>
+                <td class="dr-sign-box"></td>
+                <td class="dr-sign-box" style="padding:0; vertical-align: top;">
+                    <table style="width:100%; border-collapse:collapse; table-layout:fixed;">
+                        <tr>
+                            <td style="border:none; width:46px; font-weight:700; font-size:10.5px; padding:2px 4px;">Sign</td>
+                            <td style="border:none; width:12px; font-weight:700; text-align:center; padding:2px 0;">:</td>
+                            <td style="border:none;"></td>
+                        </tr>
+                    </table>
+                </td>
+                <td colspan="2" class="dr-header-label dr-sign-box" style="vertical-align: top;">Sign</td>
+                <td class="dr-colon" style="vertical-align: top;">:</td>
+                <td colspan="2" class="dr-sign-box" style="padding:0; vertical-align: top;">
+                    <table style="width:100%; height:26px; border-collapse:collapse; table-layout:fixed;">
+                        <tr>
+                            <td style="border:none; border-right:1px solid #000; width:50%;"></td>
+                            <td style="border:none; width:46px; font-weight:700; font-size:10.5px; padding:2px 4px; vertical-align: top;">Sign</td>
+                            <td style="border:none; width:12px; font-weight:700; text-align:center; padding:2px 0; vertical-align: top;">:</td>
+                            <td style="border:none;"></td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        `;
+    }
+
+    function drGetSelectedDateKey() {
+        const d = document.getElementById('drSelectDay')?.value || '01';
+        const m = document.getElementById('drSelectMonth')?.value || '01';
+        const y = document.getElementById('drSelectYear')?.value || '2026';
+        const u = document.getElementById('drSelectUnit')?.value || 'TJN-4';
+        return {
+            day: d,
+            month: m,
+            year: y,
+            unit: u,
+            formattedDate: `${d}/${m}/${y}`,
+            storeKey: `daily_report_${u}_${y}_${m}_${d}`
+        };
+    }
+
+    function drOnDateFilterChange() {
+        drLoadReportData();
+    }
+
+    function drRenderItemsRows() {
+        const tbody = document.getElementById('drItemsBody');
+        if (!tbody) return;
+
+        tbody.innerHTML = drRowsData.map((row, idx) => `
+            <tr class="dr-row-item">
+                <td style="text-align: center; font-weight: 600;">${idx + 1}</td>
+                <td colspan="2"><input type="text" class="dr-input-cell" value="${(row.refNo || '').replace(/"/g, '&quot;')}" oninput="drRowsData[${idx}].refNo = this.value"></td>
+                <td colspan="3"><input type="text" class="dr-input-cell" value="${(row.desc || '').replace(/"/g, '&quot;')}" oninput="drRowsData[${idx}].desc = this.value"></td>
+                <td style="text-align: center;"><input type="checkbox" class="dr-chk" ${row.status === 'O' ? 'checked' : ''} onchange="drToggleRowStatus(${idx}, 'O', this.checked)"></td>
+                <td style="text-align: center;"><input type="checkbox" class="dr-chk" ${row.status === 'P' ? 'checked' : ''} onchange="drToggleRowStatus(${idx}, 'P', this.checked)"></td>
+                <td style="text-align: center;"><input type="checkbox" class="dr-chk" ${row.status === 'C' ? 'checked' : ''} onchange="drToggleRowStatus(${idx}, 'C', this.checked)"></td>
+                <td><input type="text" class="dr-input-cell" value="${(row.remarks || '').replace(/"/g, '&quot;')}" oninput="drRowsData[${idx}].remarks = this.value"></td>
+            </tr>
+        `).join('');
+    }
+
+    function drToggleRowStatus(idx, statusCode, isChecked) {
+        if (!drRowsData[idx]) return;
+        drRowsData[idx].status = isChecked ? statusCode : '';
+        drRenderItemsRows();
+    }
+
+    function drAddRow() {
+        drRowsData.push({ refNo: '', desc: '', status: '', remarks: '' });
+        drRenderItemsRows();
+    }
+
+    function drRemoveLastRow() {
+        if (drRowsData.length > 1) {
+            drRowsData.pop();
+            drRenderItemsRows();
+        }
+    }
+
+    async function drLoadReportData() {
+        const meta = drGetSelectedDateKey();
+        const saved = await getStore(meta.storeKey, null);
+
+        if (saved && typeof saved === 'object') {
+            document.getElementById('dr_date').value = saved.date || meta.formattedDate;
+            document.getElementById('dr_acReg').value = saved.acReg || '';
+            document.getElementById('dr_outgoingCrew').value = saved.outgoingCrew || '';
+            document.getElementById('dr_typeInspection').value = saved.typeInspection || '';
+            document.getElementById('dr_outgoingShift').value = saved.outgoingShift || '';
+            document.getElementById('dr_woNo').value = saved.woNo || '';
+            document.getElementById('dr_incomingCrew').value = saved.incomingCrew || '';
+            document.getElementById('dr_hangarInDate').value = saved.hangarInDate || '';
+            document.getElementById('dr_incomingShift').value = saved.incomingShift || '';
+            document.getElementById('dr_hangarOutDate').value = saved.hangarOutDate || '';
+
+            if (document.getElementById('dr_outSupName')) document.getElementById('dr_outSupName').value = saved.outSupName || '';
+            if (document.getElementById('dr_outSupId')) document.getElementById('dr_outSupId').value = saved.outSupId || '';
+            if (document.getElementById('dr_outSupTime')) document.getElementById('dr_outSupTime').value = saved.outSupTime || '';
+            if (document.getElementById('dr_outMgrName')) document.getElementById('dr_outMgrName').value = saved.outMgrName || '';
+            if (document.getElementById('dr_outMgrId')) document.getElementById('dr_outMgrId').value = saved.outMgrId || '';
+            if (document.getElementById('dr_outMgrTime')) document.getElementById('dr_outMgrTime').value = saved.outMgrTime || '';
+
+            if (document.getElementById('dr_inSupName')) document.getElementById('dr_inSupName').value = saved.inSupName || '';
+            if (document.getElementById('dr_inSupId')) document.getElementById('dr_inSupId').value = saved.inSupId || '';
+            if (document.getElementById('dr_inSupTime')) document.getElementById('dr_inSupTime').value = saved.inSupTime || '';
+            if (document.getElementById('dr_inMgrName')) document.getElementById('dr_inMgrName').value = saved.inMgrName || '';
+            if (document.getElementById('dr_inMgrId')) document.getElementById('dr_inMgrId').value = saved.inMgrId || '';
+            if (document.getElementById('dr_inMgrTime')) document.getElementById('dr_inMgrTime').value = saved.inMgrTime || '';
+
+            if (document.getElementById('dr_pageNo')) document.getElementById('dr_pageNo').value = saved.pageNo || '1';
+            if (document.getElementById('dr_pageTotal')) document.getElementById('dr_pageTotal').value = saved.pageTotal || '1';
+
+            drRowsData = Array.isArray(saved.rows) && saved.rows.length > 0 ? saved.rows : drCreateEmptyRows(16);
+        } else {
+            document.getElementById('dr_date').value = meta.formattedDate;
+            document.getElementById('dr_acReg').value = '';
+            document.getElementById('dr_outgoingCrew').value = '';
+            document.getElementById('dr_typeInspection').value = '';
+            document.getElementById('dr_outgoingShift').value = '';
+            document.getElementById('dr_woNo').value = '';
+            document.getElementById('dr_incomingCrew').value = '';
+            document.getElementById('dr_hangarInDate').value = '';
+            document.getElementById('dr_incomingShift').value = '';
+            document.getElementById('dr_hangarOutDate').value = '';
+
+            ['dr_outSupName', 'dr_outSupId', 'dr_outSupTime', 'dr_outMgrName', 'dr_outMgrId', 'dr_outMgrTime',
+             'dr_inSupName', 'dr_inSupId', 'dr_inSupTime', 'dr_inMgrName', 'dr_inMgrId', 'dr_inMgrTime'].forEach(id => {
+                if (document.getElementById(id)) document.getElementById(id).value = '';
+            });
+            if (document.getElementById('dr_pageNo')) document.getElementById('dr_pageNo').value = '1';
+            if (document.getElementById('dr_pageTotal')) document.getElementById('dr_pageTotal').value = '1';
+
+            drRowsData = drCreateEmptyRows(16);
+        }
+
+        drRenderItemsRows();
+    }
+
+    async function drSaveReportData() {
+        const meta = drGetSelectedDateKey();
+        const payload = {
+            date: document.getElementById('dr_date')?.value || meta.formattedDate,
+            acReg: document.getElementById('dr_acReg')?.value || '',
+            outgoingCrew: document.getElementById('dr_outgoingCrew')?.value || '',
+            typeInspection: document.getElementById('dr_typeInspection')?.value || '',
+            outgoingShift: document.getElementById('dr_outgoingShift')?.value || '',
+            woNo: document.getElementById('dr_woNo')?.value || '',
+            incomingCrew: document.getElementById('dr_incomingCrew')?.value || '',
+            hangarInDate: document.getElementById('dr_hangarInDate')?.value || '',
+            incomingShift: document.getElementById('dr_incomingShift')?.value || '',
+            hangarOutDate: document.getElementById('dr_hangarOutDate')?.value || '',
+            outSupName: document.getElementById('dr_outSupName')?.value || '',
+            outSupId: document.getElementById('dr_outSupId')?.value || '',
+            outSupTime: document.getElementById('dr_outSupTime')?.value || '',
+            outMgrName: document.getElementById('dr_outMgrName')?.value || '',
+            outMgrId: document.getElementById('dr_outMgrId')?.value || '',
+            outMgrTime: document.getElementById('dr_outMgrTime')?.value || '',
+            inSupName: document.getElementById('dr_inSupName')?.value || '',
+            inSupId: document.getElementById('dr_inSupId')?.value || '',
+            inSupTime: document.getElementById('dr_inSupTime')?.value || '',
+            inMgrName: document.getElementById('dr_inMgrName')?.value || '',
+            inMgrId: document.getElementById('dr_inMgrId')?.value || '',
+            inMgrTime: document.getElementById('dr_inMgrTime')?.value || '',
+            pageNo: document.getElementById('dr_pageNo')?.value || '1',
+            pageTotal: document.getElementById('dr_pageTotal')?.value || '1',
+            rows: drRowsData
+        };
+
         try {
-            await Promise.all([loadPpcRegistrations(), loadData(), loadHomeData()]);
-        } catch(err) { console.error("Init err:", err); } 
-        finally { 
-            const overlay = document.getElementById('loadingOverlay');
-            if(overlay) overlay.style.display = 'none'; 
-            applyPermissions(); 
+            const { error } = await _supabase.from('app_store').upsert([{ key: meta.storeKey, value: payload }]);
+            if (error) throw error;
+            showToastNotification();
+        } catch (err) {
+            console.error("Gagal simpan Daily Report:", err);
+            alert("Gagal menyimpan Daily Report ke server.");
+        }
+    }
+
+    function drDownloadPrint() {
+        const meta = drGetSelectedDateKey();
+        const acReg = (document.getElementById('dr_acReg')?.value || 'REPORT').trim();
+        const prevTitle = document.title;
+        document.title = `DAILY_REPORT_${meta.unit}_${acReg}_${meta.day}-${meta.month}-${meta.year}`;
+        window.print();
+        setTimeout(() => {
+            document.title = prevTitle;
+        }, 500);
+    }
+
+    // ==========================================
+    // STARTUP SEQUENCE (PRESERVE ACTIVE TAB ON REFRESH)
+    // ==========================================
+    window.addEventListener('DOMContentLoaded', async () => {
+        await Promise.all([loadHomeData(), loadData(), loadPpcRegistrations()]);
+
+        let savedTab = null;
+        try {
+            savedTab = sessionStorage.getItem('lastActiveTab');
+        } catch (err) {}
+
+        const validTabs = ['home-dashboard', 'distribution', 'schedule', 'ppc-dashboard', 'daily-report'];
+        if (savedTab && validTabs.includes(savedTab)) {
+            await switchTab(null, savedTab);
+        } else {
+            updateSaveButtonVisibility();
         }
     });
-
 </script>
 </body>
 </html>
